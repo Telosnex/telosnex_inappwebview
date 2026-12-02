@@ -1,0 +1,16 @@
+--- a/Source/WebKit/UIProcess/API/glib/WebKitWebsiteDataManager.cpp
++++ b/Source/WebKit/UIProcess/API/glib/WebKitWebsiteDataManager.cpp
+@@ -1334,6 +1334,12 @@
+     WallTime timePoint = timeSpan ? WallTime::now() - Seconds::fromMicroseconds(timeSpan) : WallTime::fromRawSeconds(0);
+     GRefPtr<GTask> task = adoptGRef(g_task_new(manager, cancellable, callback, userData));
+-    manager->priv->websiteDataStore->removeData(toWebsiteDataTypes(types), timePoint, [task = WTF::move(task)] {
++    // The GLib mask has no flag for FileSystem (OPFS) or other internal
++    // storage types. For an explicit ALL clear, use WebKit's valid data
++    // types, not every bit of the underlying integer (including holes).
++    auto dataTypes = toWebsiteDataTypes(types);
++    if (types == WEBKIT_WEBSITE_DATA_ALL)
++        WTF::EnumTraitsForPersistence<WebsiteDataType>::values::forEach([&](auto type) { dataTypes.add(type); });
++    manager->priv->websiteDataStore->removeData(dataTypes, timePoint, [task = WTF::move(task)] {
+         g_task_return_boolean(task.get(), TRUE);
+     });
+ }

@@ -13,6 +13,47 @@
 static GMainLoop* loop;
 static int status = 1;
 
+// Run against the built SDK, not the distro WebKit. An unpatched WPE 2.54.3
+// returns success for WEBSITE_DATA_ALL but leaves the OPFS entry behind.
+static gboolean js_returned_true(WebKitWebView* view, GAsyncResult* result) {
+  g_autoptr(GError) error = NULL;
+  g_autoptr(JSCValue) value = webkit_web_view_call_async_javascript_function_finish(view, result, &error);
+  if (error) fprintf(stderr, "OPFS JavaScript failed: %s\n", error->message);
+  return value && jsc_value_is_boolean(value) && jsc_value_to_boolean(value);
+}
+
+static void on_checked(GObject* object, GAsyncResult* result, gpointer data) {
+  if (js_returned_true(WEBKIT_WEB_VIEW(object), result)) status = 0;
+  else fprintf(stderr, "Expected an absent OPFS marker after clearing ALL.\n");
+  g_main_loop_quit(loop);
+}
+
+static void on_cleared(GObject* object, GAsyncResult* result, gpointer view) {
+  g_autoptr(GError) error = NULL;
+  if (!webkit_website_data_manager_clear_finish(WEBKIT_WEBSITE_DATA_MANAGER(object), result, &error)) {
+    fprintf(stderr, "WebKit clear failed: %s\n", error ? error->message : "unknown error");
+    g_main_loop_quit(loop);
+    return;
+  }
+  webkit_web_view_call_async_javascript_function(WEBKIT_WEB_VIEW(view),
+      "const dir = await navigator.storage.getDirectory();"
+      "try { await dir.getFileHandle('account'); return false; }"
+      "catch (e) { if (e.name !== 'NotFoundError') throw e; return true; }",
+      -1, NULL, NULL, NULL, NULL, on_checked, NULL);
+}
+
+static void on_seeded(GObject* object, GAsyncResult* result, gpointer data) {
+  WebKitWebView* view = WEBKIT_WEB_VIEW(object);
+  if (!js_returned_true(view, result)) {
+    fprintf(stderr, "Could not seed the OPFS marker.\n");
+    g_main_loop_quit(loop);
+    return;
+  }
+  WebKitWebsiteDataManager* manager = webkit_network_session_get_website_data_manager(
+      webkit_web_view_get_network_session(view));
+  webkit_website_data_manager_clear(manager, WEBKIT_WEBSITE_DATA_ALL, 0, NULL, on_cleared, view);
+}
+
 static void on_result(GObject* object, GAsyncResult* result, gpointer data) {
   GError* error = NULL;
   JSCValue* value =
@@ -22,9 +63,17 @@ static void on_result(GObject* object, GAsyncResult* result, gpointer data) {
   } else {
     char* text = jsc_value_to_string(value);
     printf("JavaScript result: %s\n", text);
-    if (strcmp(text, "relocated-42") == 0) status = 0;
+    gboolean loaded = strcmp(text, "relocated-42") == 0;
     g_free(text);
     g_object_unref(value);
+    if (loaded) {
+      webkit_web_view_call_async_javascript_function(WEBKIT_WEB_VIEW(object),
+          "const dir = await navigator.storage.getDirectory();"
+          "await dir.getFileHandle('account', {create: true});"
+          "return (await dir.getFileHandle('account')).name === 'account';",
+          -1, NULL, NULL, NULL, NULL, on_seeded, NULL);
+      return;
+    }
   }
   g_main_loop_quit(loop);
 }
@@ -93,7 +142,7 @@ int main(void) {
   }
   WebKitWebView* view = WEBKIT_WEB_VIEW(g_object_new(WEBKIT_TYPE_WEB_VIEW, "display", display, NULL));
   g_signal_connect(view, "load-changed", G_CALLBACK(on_load_changed), NULL);
-  webkit_web_view_load_html(view, "<body data-v='relocated'>ok</body>", "about:blank");
+  webkit_web_view_load_html(view, "<body data-v='relocated'>ok</body>", "https://sdk-test.example/");
   g_timeout_add_seconds(60, on_timeout, NULL);
   g_main_loop_run(loop);
   g_object_unref(view);

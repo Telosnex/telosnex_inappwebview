@@ -22,6 +22,8 @@ include_dir="$(realpath "$(pkg-config --variable=includedir wpe-webkit-2.0)")"
 cc "$here/relocation_test.c" -o "$dir/relocation_test" \
   $(pkg-config --cflags --libs wpe-webkit-2.0 wpe-platform-headless-2.0) \
   -Wl,-rpath,"$sdk/lib"
+# Isolate the default session: the test clears all website data.
+export XDG_DATA_HOME="$dir/data" XDG_CACHE_HOME="$dir/cache"
 output="$("$dir/relocation_test")"
 echo "$output"
 grep -q '^PASS$' <<< "$output"
