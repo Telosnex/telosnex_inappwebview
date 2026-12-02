@@ -64,10 +64,21 @@ class WebsiteDataTypeSpec {
         "WKWebsiteDataTypeServiceWorkerRegistrations",
       );
 
-  ///Returns a set of all available website data types.
+  ///Requests all website data types, including native types not named by Dart.
+  ///Copy this shared set before selecting a subset.
   @ExchangeableEnumCustomValue()
   // ignore: non_constant_identifier_names
-  static final Set<WebsiteDataTypeSpec> ALL = {
+  static final Set<WebsiteDataTypeSpec> ALL = Set<WebsiteDataTypeSpec>.of(
+    _allTypes,
+  );
+
+  ///Whether [dataTypes] selects the full native set rather than named types.
+  static bool requestsAll(Set<WebsiteDataTypeSpec> dataTypes) =>
+      dataTypes.containsAll(_allTypes);
+
+  // Never use the public, historically mutable ALL as the baseline for a wipe.
+  @ExchangeableEnumCustomValue()
+  static final _allTypes = Set<WebsiteDataTypeSpec>.unmodifiable({
     WebsiteDataTypeSpec.WKWebsiteDataTypeFetchCache,
     WebsiteDataTypeSpec.WKWebsiteDataTypeDiskCache,
     WebsiteDataTypeSpec.WKWebsiteDataTypeMemoryCache,
@@ -78,7 +89,7 @@ class WebsiteDataTypeSpec {
     WebsiteDataTypeSpec.WKWebsiteDataTypeWebSQLDatabases,
     WebsiteDataTypeSpec.WKWebsiteDataTypeIndexedDBDatabases,
     WebsiteDataTypeSpec.WKWebsiteDataTypeServiceWorkerRegistrations,
-  };
+  });
 }
 
 ///Class that represents a website data type.

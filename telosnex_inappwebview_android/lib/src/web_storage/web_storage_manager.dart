@@ -108,6 +108,17 @@ class AndroidWebStorageManager extends PlatformWebStorageManager
   }
 
   @override
+  Future<void> removeDataModifiedSince({
+    required Set<WebsiteDataType> dataTypes,
+    required DateTime date,
+  }) async {
+    await channel!.invokeMethod<void>('removeDataModifiedSince', {
+      'all': WebsiteDataType.requestsAll(dataTypes),
+      'allTime': date.microsecondsSinceEpoch <= 0,
+    });
+  }
+
+  @override
   Future<void> deleteOrigin({required String origin}) async {
     Map<String, dynamic> args = <String, dynamic>{};
     args.putIfAbsent("origin", () => origin);

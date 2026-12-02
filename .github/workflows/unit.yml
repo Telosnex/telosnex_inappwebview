@@ -60,6 +60,11 @@ jobs:
       - name: Platform interface unit tests
         working-directory: telosnex_inappwebview_platform_interface
         run: flutter test --no-pub
+      - name: Storage method-channel tests
+        run: |
+          for platform in android ios macos windows; do
+            (cd "telosnex_inappwebview_$platform" && flutter test --no-pub test/web_storage_manager_test.dart)
+          done
       - name: Linux plugin unit tests
         working-directory: telosnex_inappwebview_linux
         run: flutter test --no-pub

@@ -5,6 +5,8 @@ import android.webkit.WebStorage;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.webkit.WebStorageCompat;
+import androidx.webkit.WebViewFeature;
 
 import com.telosnex.telosnex_inappwebview_android.types.ChannelDelegateImpl;
 
@@ -43,6 +45,20 @@ public class MyWebStorage extends ChannelDelegateImpl {
     switch (call.method) {
       case "getOrigins":
         getOrigins(result);
+        break;
+      case "removeDataModifiedSince":
+        // AndroidX only exposes a whole-profile, all-time purge. Never widen a
+        // request to remove selected types or a more recent date range.
+        if (!Boolean.TRUE.equals(call.argument("all")) || !Boolean.TRUE.equals(call.argument("allTime"))) {
+          result.error("UNSUPPORTED_SCOPE", "Android only supports ALL since the epoch.", null);
+        } else if (!WebViewFeature.isFeatureSupported(WebViewFeature.DELETE_BROWSING_DATA)) {
+          result.error("DELETE_BROWSING_DATA_UNSUPPORTED",
+              "Update Android System WebView to clear all browsing data.", null);
+        } else if (webStorageManager == null) {
+          result.error("WEB_STORAGE_UNAVAILABLE", "No default WebStorage instance.", null);
+        } else {
+          WebStorageCompat.deleteBrowsingData(webStorageManager, () -> result.success(null));
+        }
         break;
       case "deleteAllData":
         if (webStorageManager != null) {

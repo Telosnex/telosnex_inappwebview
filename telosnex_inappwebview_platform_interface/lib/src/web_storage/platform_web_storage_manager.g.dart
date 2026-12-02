@@ -160,6 +160,8 @@ enum PlatformWebStorageManagerMethod {
   ///{@template telosnex_inappwebview_platform_interface.PlatformWebStorageManager.removeDataModifiedSince.supported_platforms}
   ///
   ///**Officially Supported Platforms/Implementations**:
+  ///- Android WebView ([Official API - WebStorageCompat.deleteBrowsingData](https://developer.android.com/reference/androidx/webkit/WebStorageCompat#deleteBrowsingData(android.webkit.WebStorage,java.lang.Runnable))):
+  ///    - Requires WebViewFeature.DELETE_BROWSING_DATA. Only WebsiteDataType.ALL with a date at or before the Unix epoch is supported.
   ///- iOS WKWebView 9.0+ ([Official API - WKWebsiteDataStore.removeData](https://developer.apple.com/documentation/webkit/wkwebsitedatastore/1532938-removedata))
   ///- Linux WPE WebKit ([Official API - webkit_website_data_manager_clear](https://wpewebkit.org/reference/stable/wpe-webkit-2.0/method.WebsiteDataManager.clear.html))
   ///- macOS WKWebView ([Official API - WKWebsiteDataStore.removeData](https://developer.apple.com/documentation/webkit/wkwebsitedatastore/1532938-removedata))
@@ -224,6 +226,7 @@ extension _PlatformWebStorageManagerMethodSupported
       case PlatformWebStorageManagerMethod.removeDataModifiedSince:
         return ((kIsWeb && platform != null) || !kIsWeb) &&
             [
+              TargetPlatform.android,
               TargetPlatform.iOS,
               TargetPlatform.linux,
               TargetPlatform.macOS,

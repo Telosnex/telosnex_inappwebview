@@ -66,7 +66,13 @@ void WebStorageManager::HandleMethodCall(FlMethodChannel* channel,
   }
 }
 
-WebKitWebsiteDataTypes WebStorageManager::parseDataTypes(FlValue* dataTypesValue) {
+WebKitWebsiteDataTypes WebStorageManager::parseDataTypes(FlValue* args) {
+  FlValue* allValue = fl_value_lookup_string(args, "all");
+  if (allValue != nullptr && fl_value_get_type(allValue) == FL_VALUE_TYPE_BOOL &&
+      fl_value_get_bool(allValue)) {
+    return WEBKIT_WEBSITE_DATA_ALL;
+  }
+  FlValue* dataTypesValue = fl_value_lookup_string(args, "dataTypes");
   WebKitWebsiteDataTypes types = static_cast<WebKitWebsiteDataTypes>(0);
 
   if (dataTypesValue == nullptr ||
@@ -143,9 +149,8 @@ FlValue* WebStorageManager::dataTypesToFlValue(WebKitWebsiteDataTypes types) {
 
 void WebStorageManager::fetchDataRecords(FlMethodCall* method_call) {
   FlValue* args = fl_method_call_get_args(method_call);
-  FlValue* dataTypesValue = fl_value_lookup_string(args, "dataTypes");
 
-  WebKitWebsiteDataTypes types = parseDataTypes(dataTypesValue);
+  WebKitWebsiteDataTypes types = parseDataTypes(args);
 
   // Store method_call for async callback
   g_object_ref(method_call);
@@ -203,10 +208,9 @@ void WebStorageManager::fetchDataRecords(FlMethodCall* method_call) {
 
 void WebStorageManager::removeDataFor(FlMethodCall* method_call) {
   FlValue* args = fl_method_call_get_args(method_call);
-  FlValue* dataTypesValue = fl_value_lookup_string(args, "dataTypes");
   FlValue* recordListValue = fl_value_lookup_string(args, "recordList");
 
-  WebKitWebsiteDataTypes types = parseDataTypes(dataTypesValue);
+  WebKitWebsiteDataTypes types = parseDataTypes(args);
 
   if (recordListValue == nullptr ||
       fl_value_get_type(recordListValue) != FL_VALUE_TYPE_LIST ||
@@ -329,18 +333,9 @@ void WebStorageManager::removeDataFor(FlMethodCall* method_call) {
 
 void WebStorageManager::removeDataModifiedSince(FlMethodCall* method_call) {
   FlValue* args = fl_method_call_get_args(method_call);
-  FlValue* dataTypesValue = fl_value_lookup_string(args, "dataTypes");
   FlValue* timestampValue = fl_value_lookup_string(args, "timestamp");
 
-  WebKitWebsiteDataTypes types = parseDataTypes(dataTypesValue);
-  // WebsiteDataType.ALL: every WebKit type, also the ones WebsiteDataType
-  // cannot name (device ID hash salts, HSTS cache, tracking prevention).
-  FlValue* allValue = fl_value_lookup_string(args, "all");
-  if (allValue != nullptr && fl_value_get_type(allValue) == FL_VALUE_TYPE_BOOL &&
-      fl_value_get_bool(allValue)) {
-    types = WEBKIT_WEBSITE_DATA_ALL;
-  }
-
+  WebKitWebsiteDataTypes types = parseDataTypes(args);
   // Get timestamp (seconds since epoch)
   gint64 timestamp = 0;
   if (timestampValue != nullptr &&

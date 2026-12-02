@@ -1,3 +1,7 @@
+## 1.0.3
+
+- Support clearing all browsing data since the epoch with AndroidX WebKit. Wait for completion and report when the installed WebView cannot perform the operation.
+
 ## 1.0.2
 
 - Flutter 3.50 compatability

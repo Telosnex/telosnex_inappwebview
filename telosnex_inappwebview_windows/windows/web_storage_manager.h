@@ -32,7 +32,7 @@ namespace telosnex_inappwebview_plugin
 
     // [timestampMs] is milliseconds since the Unix epoch; data modified at or
     // after it is removed. Calls [completionHandler] with true on success.
-    void removeDataModifiedSince(WebViewEnvironment* webViewEnvironment, const std::vector<std::string>& dataTypes, const int64_t& timestampMs, std::function<void(const bool&)> completionHandler) const;
+    void removeDataModifiedSince(WebViewEnvironment* webViewEnvironment, bool allTypes, const std::vector<std::string>& dataTypes, const int64_t& timestampMs, std::function<void(const bool&)> completionHandler) const;
   };
 }
 

@@ -95,6 +95,7 @@ class WindowsWebStorageManager extends PlatformWebStorageManager
     var timestamp = date.millisecondsSinceEpoch;
 
     Map<String, dynamic> args = <String, dynamic>{};
+    args["all"] = WebsiteDataType.requestsAll(dataTypes);
     args.putIfAbsent("dataTypes", () => dataTypesList);
     args.putIfAbsent("timestamp", () => timestamp);
     await channel?.invokeMethod('removeDataModifiedSince', args);

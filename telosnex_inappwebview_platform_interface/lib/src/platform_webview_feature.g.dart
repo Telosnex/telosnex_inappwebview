@@ -29,6 +29,12 @@ class WebViewFeature {
     'CREATE_WEB_MESSAGE_CHANNEL',
   );
 
+  ///Whether the Android WebView provider supports deleting all browsing data.
+  static const DELETE_BROWSING_DATA = WebViewFeature._internal(
+    'DELETE_BROWSING_DATA',
+    'DELETE_BROWSING_DATA',
+  );
+
   ///Feature for [isFeatureSupported]. This feature covers [InAppWebViewSettings.disabledActionModeMenuItems].
   static const DISABLED_ACTION_MODE_MENU_ITEMS = WebViewFeature._internal(
     'DISABLED_ACTION_MODE_MENU_ITEMS',
@@ -333,6 +339,7 @@ class WebViewFeature {
   static final Set<WebViewFeature> values = {
     WebViewFeature.ALGORITHMIC_DARKENING,
     WebViewFeature.CREATE_WEB_MESSAGE_CHANNEL,
+    WebViewFeature.DELETE_BROWSING_DATA,
     WebViewFeature.DISABLED_ACTION_MODE_MENU_ITEMS,
     WebViewFeature.DOCUMENT_START_SCRIPT,
     WebViewFeature.ENTERPRISE_AUTHENTICATION_APP_LINK_POLICY,
@@ -465,6 +472,8 @@ class WebViewFeature {
         return 'ALGORITHMIC_DARKENING';
       case 'CREATE_WEB_MESSAGE_CHANNEL':
         return 'CREATE_WEB_MESSAGE_CHANNEL';
+      case 'DELETE_BROWSING_DATA':
+        return 'DELETE_BROWSING_DATA';
       case 'DISABLED_ACTION_MODE_MENU_ITEMS':
         return 'DISABLED_ACTION_MODE_MENU_ITEMS';
       case 'DOCUMENT_START_SCRIPT':

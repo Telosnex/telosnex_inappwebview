@@ -1,3 +1,7 @@
+## 1.1.2
+
+- Add `WebsiteDataType.requestsAll` to recognize all-data requests against a fixed baseline, while preserving the existing mutable `WebsiteDataType.ALL` API. Expose Android’s `DELETE_BROWSING_DATA` feature and document its supported all-data operation.
+
 ## 1.1.1
 
 - Add an example that shows how to register a platform implementation.

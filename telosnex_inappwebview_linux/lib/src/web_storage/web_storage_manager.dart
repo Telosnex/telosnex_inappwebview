@@ -113,7 +113,10 @@ class LinuxWebStorageManager extends PlatformWebStorageManager {
 
     final result = await _channel.invokeMethod<List<dynamic>>(
       'fetchDataRecords',
-      {'dataTypes': wpeDataTypes},
+      {
+        'dataTypes': wpeDataTypes,
+        'all': WebsiteDataType.requestsAll(dataTypes),
+      },
     );
 
     if (result == null) {
@@ -162,6 +165,7 @@ class LinuxWebStorageManager extends PlatformWebStorageManager {
     await _channel.invokeMethod('removeDataFor', {
       'dataTypes': wpeDataTypes,
       'recordList': recordList,
+      'all': WebsiteDataType.requestsAll(dataTypes),
     });
   }
 
@@ -182,7 +186,7 @@ class LinuxWebStorageManager extends PlatformWebStorageManager {
 
     await _channel.invokeMethod('removeDataModifiedSince', {
       'dataTypes': wpeDataTypes,
-      'all': dataTypes.containsAll(WebsiteDataType.ALL),
+      'all': WebsiteDataType.requestsAll(dataTypes),
       'timestamp': timestamp,
     });
   }

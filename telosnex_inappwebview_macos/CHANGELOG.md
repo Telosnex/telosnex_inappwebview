@@ -1,3 +1,7 @@
+## 1.0.3
+
+- Resolve `WebsiteDataType.ALL` using the running WebKit’s complete website data type set, including origin-private files. Requests for individual types remain selective.
+
 ## 1.0.2
 
 - Fix a leak: each headless webview left an empty `NSView` in the main

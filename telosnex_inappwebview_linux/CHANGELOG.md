@@ -1,3 +1,8 @@
+## 1.0.4
+
+- Use WPE WebKit’s native all-types mask for `fetchDataRecords` and `removeDataFor`, matching `removeDataModifiedSince`.
+- Patch the WPE SDK sources to include origin-private files when clearing all types. An unpatched system WebKit or an SDK built before this patch still leaves those files behind.
+
 ## 1.0.3
 
 - The prebuilt WPE WebKit SDK is now WPE WebKit 2.54.3. It has the security

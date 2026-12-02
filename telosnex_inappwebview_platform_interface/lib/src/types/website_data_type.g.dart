@@ -17,20 +17,10 @@ class WebsiteDataType {
     Function nativeValue,
   ) => WebsiteDataType._internal(value, nativeValue());
 
-  ///Returns a set of all available website data types.
+  ///Requests all website data types, including native types not named by Dart.
+  ///Copy this shared set before selecting a subset.
   // ignore: non_constant_identifier_names
-  static final ALL = {
-    WebsiteDataType.WKWebsiteDataTypeFetchCache,
-    WebsiteDataType.WKWebsiteDataTypeDiskCache,
-    WebsiteDataType.WKWebsiteDataTypeMemoryCache,
-    WebsiteDataType.WKWebsiteDataTypeOfflineWebApplicationCache,
-    WebsiteDataType.WKWebsiteDataTypeCookies,
-    WebsiteDataType.WKWebsiteDataTypeSessionStorage,
-    WebsiteDataType.WKWebsiteDataTypeLocalStorage,
-    WebsiteDataType.WKWebsiteDataTypeWebSQLDatabases,
-    WebsiteDataType.WKWebsiteDataTypeIndexedDBDatabases,
-    WebsiteDataType.WKWebsiteDataTypeServiceWorkerRegistrations,
-  };
+  static final ALL = Set<WebsiteDataType>.of(_allTypes);
 
   ///Cookies.
   static const WKWebsiteDataTypeCookies = WebsiteDataType._internal(
@@ -97,6 +87,18 @@ class WebsiteDataType {
     'WKWebsiteDataTypeWebSQLDatabases',
     'WKWebsiteDataTypeWebSQLDatabases',
   );
+  static final _allTypes = Set<WebsiteDataType>.unmodifiable({
+    WebsiteDataType.WKWebsiteDataTypeFetchCache,
+    WebsiteDataType.WKWebsiteDataTypeDiskCache,
+    WebsiteDataType.WKWebsiteDataTypeMemoryCache,
+    WebsiteDataType.WKWebsiteDataTypeOfflineWebApplicationCache,
+    WebsiteDataType.WKWebsiteDataTypeCookies,
+    WebsiteDataType.WKWebsiteDataTypeSessionStorage,
+    WebsiteDataType.WKWebsiteDataTypeLocalStorage,
+    WebsiteDataType.WKWebsiteDataTypeWebSQLDatabases,
+    WebsiteDataType.WKWebsiteDataTypeIndexedDBDatabases,
+    WebsiteDataType.WKWebsiteDataTypeServiceWorkerRegistrations,
+  });
 
   ///Set of all values of [WebsiteDataType].
   static final Set<WebsiteDataType> values = {
@@ -169,6 +171,10 @@ class WebsiteDataType {
   static Map<String, WebsiteDataType> asNameMap() => <String, WebsiteDataType>{
     for (final value in WebsiteDataType.values) value.name(): value,
   };
+
+  ///Whether [dataTypes] selects the full native set rather than named types.
+  static bool requestsAll(Set<WebsiteDataType> dataTypes) =>
+      dataTypes.containsAll(_allTypes);
 
   ///Gets [String] value.
   String toValue() => _value;
