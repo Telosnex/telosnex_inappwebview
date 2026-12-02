@@ -183,8 +183,32 @@ Future<PublishRun?> _workflowRun(
   return PublishRun._(row);
 }
 
-Future<PublishRun?> latestRun(String tag, String sha) =>
-    _workflowRun('pub_publish.yml', tag, sha);
+/// GitHub's `branch` query works for branches, but not tags, even when
+/// `head_branch` contains that tag. Search this workflow's exact push SHA
+/// and match the tag locally. Fail closed if GitHub's search cap is reached.
+Future<PublishRun?> latestRun(String tag, String sha) async {
+  for (var page = 1; page <= 10; page++) {
+    final response = await _api('workflows/pub_publish.yml/runs', {
+      'event': 'push',
+      'head_sha': sha,
+      'per_page': '100',
+      'page': '$page',
+    });
+    final rows = response['workflow_runs'] as List;
+    for (final row in rows.cast<Map<String, dynamic>>()) {
+      if (row['head_branch'] == tag &&
+          row['head_sha'] == sha &&
+          row['event'] == 'push') {
+        return PublishRun._(row);
+      }
+    }
+    if (rows.length < 100) return null;
+  }
+  throw StateError(
+    'Cannot rule out a run for $tag: GitHub search limit reached.',
+  );
+}
+
 Future<PublishRun> getRun(int id) async => PublishRun._(await _api('runs/$id'));
 
 Future<void> _push(String tag, String source, String expectedObject) async {
