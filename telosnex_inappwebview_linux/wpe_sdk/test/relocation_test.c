@@ -141,6 +141,18 @@ int main(void) {
     return 1;
   }
   WebKitWebView* view = WEBKIT_WEB_VIEW(g_object_new(WEBKIT_TYPE_WEB_VIEW, "display", display, NULL));
+  // WPE 2.54 defaults StorageAPI and FileSystem to false. Opt in for this test
+  // only, to exercise removal of real OPFS rather than skipping it.
+  g_autoptr(WebKitFeatureList) features = webkit_settings_get_all_features();
+  const char* ids[] = { "StorageAPI", "FileSystem" };
+  for (unsigned i = 0; i < G_N_ELEMENTS(ids); ++i) {
+    WebKitFeature* feature = webkit_feature_list_find(features, ids[i]);
+    if (!feature) {
+      fprintf(stderr, "Missing the %s feature needed to exercise OPFS.\n", ids[i]);
+      return 1;
+    }
+    webkit_settings_set_feature_enabled(webkit_web_view_get_settings(view), feature, TRUE);
+  }
   g_signal_connect(view, "load-changed", G_CALLBACK(on_load_changed), NULL);
   webkit_web_view_load_html(view, "<body data-v='relocated'>ok</body>", "https://sdk-test.example/");
   g_timeout_add_seconds(60, on_timeout, NULL);
