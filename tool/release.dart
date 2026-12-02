@@ -4,12 +4,20 @@ import 'dart:io';
 import 'release_plan.dart';
 import 'release_remote.dart';
 
-const discovery = Duration(minutes: 3);
-const completion = Duration(minutes: 30);
-const propagation = Duration(minutes: 8);
-const interval = Duration(seconds: 12);
+// Tag-push runs took about two minutes to appear on 2026-12-02.
+const kDiscovery = Duration(minutes: 6);
+const kCompletion = Duration(minutes: 30);
+const kPropagation = Duration(minutes: 8);
+const kInterval = Duration(seconds: 12);
 
-typedef Snapshot = ({ReleaseAction action, String? object, PublishRun? run});
+/// One package's remote state: what to do next, the tag object, and its run.
+class Snapshot {
+  const Snapshot(this.action, {this.object, this.run});
+
+  final ReleaseAction action;
+  final String? object;
+  final PublishRun? run;
+}
 
 Future<Snapshot> inspect(ReleasePackage p, String sha) async {
   final served = await published(p.name, p.version);
@@ -17,8 +25,8 @@ Future<Snapshot> inspect(ReleasePackage p, String sha) async {
   final run = served || (tag != null && tag.commit != sha)
       ? null
       : await latestRun(p.tag, sha);
-  return (
-    action: decide(
+  return Snapshot(
+    decide(
       published: served,
       sha: sha,
       tagCommit: tag?.commit,
@@ -34,7 +42,7 @@ String describe(Snapshot s) => switch (s.action) {
   ReleaseAction.skip => 'already on pub.dev; skip',
   ReleaseAction.push => 'push tag alone',
   ReleaseAction.waitForRun =>
-    'tag exists; allow ${discovery.inMinutes} min for run discovery, then repair if still absent',
+    'tag exists; allow ${kDiscovery.inMinutes} min for run kDiscovery, then repair if still absent',
   ReleaseAction.conflict =>
     'BLOCKED: remote tag is not at HEAD; will not move it',
   ReleaseAction.resume => 'resume ${s.run!.url}',
@@ -50,7 +58,7 @@ Future<T?> poll<T>(Duration budget, Future<T?> Function() probe) async {
   do {
     final result = await probe();
     if (result != null) return result;
-    await Future<void>.delayed(interval);
+    await Future<void>.delayed(kInterval);
   } while (clock.elapsed < budget);
   return null;
 }
@@ -61,7 +69,7 @@ Future<void> publishPackage(ReleasePackage p, String sha) async {
   stdout.writeln('$tag: ${describe(state)}');
   if (state.action == ReleaseAction.waitForRun) {
     final initialObject = state.object!;
-    final observed = await poll<Snapshot>(discovery, () async {
+    final observed = await poll<Snapshot>(kDiscovery, () async {
       final next = await inspect(p, sha);
       return next.action != ReleaseAction.waitForRun ||
               next.object != initialObject
@@ -77,7 +85,7 @@ Future<void> publishPackage(ReleasePackage p, String sha) async {
         '$tag: still unpublished with no run; deleting this tag alone.',
       );
       await deleteTag(tag, initialObject);
-      state = (action: ReleaseAction.push, object: null, run: null);
+      state = const Snapshot(ReleaseAction.push);
     }
   }
   var run = state.run;
@@ -94,13 +102,13 @@ Future<void> publishPackage(ReleasePackage p, String sha) async {
       final previous = run?.id ?? 0;
       await pushTag(tag, sha);
       stdout.writeln('$tag: pushed; waiting for pub_publish.yml.');
-      run = await poll<PublishRun>(discovery, () async {
+      run = await poll<PublishRun>(kDiscovery, () async {
         final r = await latestRun(tag, sha);
         return r != null && r.id > previous ? r : null;
       });
       if (run == null) {
         throw StateError(
-          '$tag: no new publish run after $discovery. Retry with the same command.',
+          '$tag: no new publish run after $kDiscovery. Retry with the same command.',
         );
       }
     case ReleaseAction.resume:
@@ -111,7 +119,7 @@ Future<void> publishPackage(ReleasePackage p, String sha) async {
   stdout.writeln('$tag: ${selected.url}');
   final finished = selected.status == 'completed'
       ? selected
-      : await poll<PublishRun>(completion, () async {
+      : await poll<PublishRun>(kCompletion, () async {
           final r = await getRun(selected.id);
           return r.status == 'completed' ? r : null;
         });
@@ -122,12 +130,12 @@ Future<void> publishPackage(ReleasePackage p, String sha) async {
   }
   stdout.writeln('$tag: workflow succeeded; waiting for pub.dev.');
   final visible = await poll<bool>(
-    propagation,
+    kPropagation,
     () async => await published(p.name, p.version) ? true : null,
   );
   if (visible == null) {
     throw StateError(
-      '$tag: version not served after $propagation. Retry; do not retag.',
+      '$tag: version not served after $kPropagation. Retry; do not retag.',
     );
   }
   stdout.writeln('$tag: confirmed on pub.dev.');

@@ -132,10 +132,10 @@ and trusted publish; a manual workflow dispatch is only a validation run.
 
 It is safe to run the command again after an interruption. It skips versions
 already served by pub.dev and resumes existing publish runs. For an unpublished
-version with a tag at HEAD but no run, it waits three minutes for GitHub to
+version with a tag at HEAD but no run, it waits six minutes for GitHub to
 index the run before deleting and pushing **only that tag** again. A tag at a
 different commit or a failed run stops the release; inspect the reported run
-and use GitHub's rerun if appropriate. New pushes get three minutes to appear;
+and use GitHub's rerun if appropriate. New pushes get six minutes to appear;
 selected runs get thirty minutes to finish and pub.dev gets eight more to serve
 the version. No dependent level starts before confirmation. On a timeout,
 inspect Actions and pub.dev, then retry rather than pushing tags by hand.

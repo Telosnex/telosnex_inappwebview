@@ -137,7 +137,15 @@ Future<bool> published(String name, String version) async {
   }
 }
 
-Future<({String object, String commit})?> remoteTag(String tag) async {
+/// A remote tag ref: its own object (annotated or not) and the commit it names.
+class RemoteTag {
+  const RemoteTag(this.object, this.commit);
+
+  final String object;
+  final String commit;
+}
+
+Future<RemoteTag?> remoteTag(String tag) async {
   final ref = 'refs/tags/$tag';
   final text = await _git(['ls-remote', 'origin', ref, '$ref^{}']);
   if (text.isEmpty) return null;
@@ -146,7 +154,7 @@ Future<({String object, String commit})?> remoteTag(String tag) async {
       line.split('\t')[1]: line.split('\t')[0],
   };
   final object = refs[ref]!;
-  return (object: object, commit: refs['$ref^{}'] ?? object);
+  return RemoteTag(object, refs['$ref^{}'] ?? object);
 }
 
 class PublishRun {
