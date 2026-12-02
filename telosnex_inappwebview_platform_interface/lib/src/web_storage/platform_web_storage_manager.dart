@@ -305,12 +305,22 @@ abstract class PlatformWebStorageManager extends PlatformInterface {
   ///
   ///[dataTypes] represents the website data types that should be removed.
   ///
+  ///Use [WebsiteDataType.ALL] to include every native data type, not just
+  ///the types named in Dart. A subset clears only the requested types.
+  ///
   ///[date] represents a date. All website data modified after this date will be removed.
   ///{@endtemplate}
   ///
   ///{@macro telosnex_inappwebview_platform_interface.PlatformWebStorageManager.removeDataModifiedSince.supported_platforms}
   @SupportedPlatforms(
     platforms: [
+      AndroidPlatform(
+        apiName: 'WebStorageCompat.deleteBrowsingData',
+        apiUrl:
+            'https://developer.android.com/reference/androidx/webkit/WebStorageCompat#deleteBrowsingData(android.webkit.WebStorage,java.lang.Runnable)',
+        note:
+            'Requires WebViewFeature.DELETE_BROWSING_DATA. Only WebsiteDataType.ALL with a date at or before the Unix epoch is supported.',
+      ),
       IOSPlatform(
         available: '9.0',
         apiName: 'WKWebsiteDataStore.removeData',

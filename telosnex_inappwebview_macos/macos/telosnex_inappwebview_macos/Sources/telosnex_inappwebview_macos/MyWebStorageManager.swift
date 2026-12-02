@@ -23,16 +23,16 @@ public class MyWebStorageManager: ChannelDelegate {
         let arguments = call.arguments as? NSDictionary
         switch call.method {
             case "fetchDataRecords":
-                let dataTypes = Set(arguments!["dataTypes"] as! [String])
+                let dataTypes = Self.dataTypes(in: arguments!)
                 MyWebStorageManager.fetchDataRecords(dataTypes: dataTypes, result: result)
                 break
             case "removeDataFor":
-                let dataTypes = Set(arguments!["dataTypes"] as! [String])
+                let dataTypes = Self.dataTypes(in: arguments!)
                 let recordList = arguments!["recordList"] as! [[String: Any?]]
                 MyWebStorageManager.removeDataFor(dataTypes: dataTypes, recordList: recordList, result: result)
                 break
             case "removeDataModifiedSince":
-                let dataTypes = Set(arguments!["dataTypes"] as! [String])
+                let dataTypes = Self.dataTypes(in: arguments!)
                 let timestamp = arguments!["timestamp"] as! Int64
                 MyWebStorageManager.removeDataModifiedSince(dataTypes: dataTypes, timestamp: timestamp, result: result)
                 break
@@ -42,6 +42,13 @@ public class MyWebStorageManager: ChannelDelegate {
         }
     }
     
+    private static func dataTypes(in arguments: NSDictionary) -> Set<String> {
+        if arguments["all"] as? Bool == true {
+            return WKWebsiteDataStore.allWebsiteDataTypes()
+        }
+        return Set(arguments["dataTypes"] as! [String])
+    }
+
     public static func fetchDataRecords(dataTypes: Set<String>, result: @escaping FlutterResult) {
         var recordList: [[String: Any?]] = []
         
@@ -78,7 +85,7 @@ public class MyWebStorageManager: ChannelDelegate {
     }
     
     public static func removeDataModifiedSince(dataTypes: Set<String>, timestamp: Int64, result: @escaping FlutterResult) {
-        let date = NSDate(timeIntervalSince1970: TimeInterval(timestamp))
+        let date = NSDate(timeIntervalSince1970: TimeInterval(timestamp) / 1000.0)
         MyWebStorageManager.websiteDataStore.removeData(ofTypes: dataTypes, modifiedSince: date as Date) {
             result(true)
         }

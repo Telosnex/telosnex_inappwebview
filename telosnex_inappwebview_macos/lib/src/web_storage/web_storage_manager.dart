@@ -76,19 +76,21 @@ class MacOSWebStorageManager extends PlatformWebStorageManager
 
   Future<dynamic> _handleMethod(MethodCall call) async {}
 
+  Map<String, dynamic> _dataTypeArguments(Set<WebsiteDataType> dataTypes) => {
+    // Resolve ALL against the running WebKit, not just the types Dart names.
+    'all': WebsiteDataType.requestsAll(dataTypes),
+    'dataTypes': [
+      for (final type in dataTypes)
+        if (type.isSupported()) type.toNativeValue()!,
+    ],
+  };
+
   @override
   Future<List<WebsiteDataRecord>> fetchDataRecords({
     required Set<WebsiteDataType> dataTypes,
   }) async {
     List<WebsiteDataRecord> recordList = [];
-    List<String> dataTypesList = [];
-    for (var dataType in dataTypes) {
-      if (dataType.isSupported()) {
-        dataTypesList.add(dataType.toNativeValue()!);
-      }
-    }
-    Map<String, dynamic> args = <String, dynamic>{};
-    args.putIfAbsent("dataTypes", () => dataTypesList);
+    final args = _dataTypeArguments(dataTypes);
     List<Map<dynamic, dynamic>> records =
         (await channel?.invokeMethod<List>(
           'fetchDataRecords',
@@ -119,20 +121,12 @@ class MacOSWebStorageManager extends PlatformWebStorageManager
     required Set<WebsiteDataType> dataTypes,
     required List<WebsiteDataRecord> dataRecords,
   }) async {
-    List<String> dataTypesList = [];
-    for (var dataType in dataTypes) {
-      if (dataType.isSupported()) {
-        dataTypesList.add(dataType.toNativeValue()!);
-      }
-    }
-
     List<Map<String, dynamic>> recordList = [];
     for (var record in dataRecords) {
       recordList.add(record.toMap());
     }
 
-    Map<String, dynamic> args = <String, dynamic>{};
-    args.putIfAbsent("dataTypes", () => dataTypesList);
+    final args = _dataTypeArguments(dataTypes);
     args.putIfAbsent("recordList", () => recordList);
     await channel?.invokeMethod('removeDataFor', args);
   }
@@ -142,17 +136,9 @@ class MacOSWebStorageManager extends PlatformWebStorageManager
     required Set<WebsiteDataType> dataTypes,
     required DateTime date,
   }) async {
-    List<String> dataTypesList = [];
-    for (var dataType in dataTypes) {
-      if (dataType.isSupported()) {
-        dataTypesList.add(dataType.toNativeValue()!);
-      }
-    }
-
     var timestamp = date.millisecondsSinceEpoch;
 
-    Map<String, dynamic> args = <String, dynamic>{};
-    args.putIfAbsent("dataTypes", () => dataTypesList);
+    final args = _dataTypeArguments(dataTypes);
     args.putIfAbsent("timestamp", () => timestamp);
     await channel?.invokeMethod('removeDataModifiedSince', args);
   }

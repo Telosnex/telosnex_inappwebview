@@ -1,3 +1,7 @@
+## 1.0.2
+
+- Pass all-data requests explicitly to WebView2 instead of counting data types. Reject unknown WebView environments rather than clearing the default profile.
+
 ## 1.0.1
 
 - Requires `telosnex_inappwebview_platform_interface` 1.1.0.

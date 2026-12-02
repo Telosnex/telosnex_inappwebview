@@ -1,3 +1,7 @@
+## 1.0.4
+
+- Use WPE WebKit’s native all-types mask for `fetchDataRecords` and `removeDataFor`, matching `removeDataModifiedSince`.
+
 ## 1.0.3
 
 - The prebuilt WPE WebKit SDK is now WPE WebKit 2.54.3. It has the security

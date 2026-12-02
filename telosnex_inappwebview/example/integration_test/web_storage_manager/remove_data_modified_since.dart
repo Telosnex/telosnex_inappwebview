@@ -18,6 +18,12 @@ const _seedJs = '''
     request.onsuccess = () => { request.result.close(); resolve(); };
     request.onerror = () => reject(request.error);
   });
+  await caches.open('wsm_cache');
+  // Creating the file (not merely opening the root) leaves a persistent entry.
+  if (navigator.storage?.getDirectory) {
+    const root = await navigator.storage.getDirectory();
+    await root.getFileHandle('wsm_file', {create: true});
+  }
   return true;
 })()
 ''';
@@ -27,7 +33,15 @@ const _readJs = '''
   const names = indexedDB.databases
     ? (await indexedDB.databases()).map((d) => d.name)
     : [];
+  let opfs = null;
+  if (navigator.storage?.getDirectory) {
+    const root = await navigator.storage.getDirectory();
+    try { await root.getFileHandle('wsm_file'); opfs = true; }
+    catch (e) { if (e.name !== 'NotFoundError') throw e; opfs = false; }
+  }
   return {
+    opfs,
+    cache: await caches.has('wsm_cache'),
     local: localStorage.getItem('wsm_key'),
     indexedDb: names.includes('wsm_db'),
   };
@@ -64,6 +78,28 @@ Future<dynamic> _runInPage(WidgetTester tester, String js) async {
 void removeDataModifiedSince() {
   skippableTestWidgets('ALL since the epoch clears storage with no WebView '
       'open', (WidgetTester tester) async {
+    Future<void> clearAll() =>
+        WebStorageManager.instance().removeDataModifiedSince(
+          dataTypes: Set.of(WebsiteDataType.ALL),
+          date: DateTime.fromMillisecondsSinceEpoch(0),
+        );
+    if (defaultTargetPlatform == TargetPlatform.android &&
+        !await WebViewFeature.isFeatureSupported(
+          WebViewFeature.DELETE_BROWSING_DATA,
+        )) {
+      // Older providers must not report a successful partial wipe.
+      await expectLater(
+        clearAll(),
+        throwsA(
+          isA<PlatformException>().having(
+            (e) => e.code,
+            'code',
+            'DELETE_BROWSING_DATA_UNSUPPORTED',
+          ),
+        ),
+      );
+      return;
+    }
     final cookieUrl = _pageUrl;
     expect(await _runInPage(tester, _seedJs), isTrue);
     await CookieManager.instance().setCookie(
@@ -75,14 +111,29 @@ void removeDataModifiedSince() {
     expect(seeded['local'], 'wsm_value');
     expect(seeded['indexedDb'], isTrue);
 
-    await WebStorageManager.instance().removeDataModifiedSince(
-      dataTypes: WebsiteDataType.ALL,
-      date: DateTime.fromMillisecondsSinceEpoch(0),
+    expect(seeded['cache'], isTrue);
+    // Apple simulators and WebView2 must exercise the OPFS regression.
+    // On other engines an unavailable File System API is not a successful clear.
+    if (defaultTargetPlatform == TargetPlatform.iOS ||
+        defaultTargetPlatform == TargetPlatform.macOS ||
+        defaultTargetPlatform == TargetPlatform.windows ||
+        seeded['opfs'] != null) {
+      expect(seeded['opfs'], isTrue);
+    }
+    expect(
+      (await CookieManager.instance().getCookie(
+        url: cookieUrl,
+        name: 'wsm_cookie',
+      ))?.value,
+      'v',
     );
+    await clearAll();
 
     final cleared = await _runInPage(tester, _readJs);
     expect(cleared['local'], isNull);
     expect(cleared['indexedDb'], isFalse);
+    expect(cleared['cache'], isFalse);
+    if (seeded['opfs'] == true) expect(cleared['opfs'], isFalse);
     expect(
       await CookieManager.instance().getCookie(
         url: cookieUrl,

@@ -44,8 +44,8 @@ class WebStorageManager {
   /// Remove data modified since a specific date.
   void removeDataModifiedSince(FlMethodCall* method_call);
 
-  /// Convert string list to WebKitWebsiteDataTypes bitmask.
-  static WebKitWebsiteDataTypes parseDataTypes(FlValue* dataTypesValue);
+  /// Convert ALL or a string list to WebKitWebsiteDataTypes bitmask.
+  static WebKitWebsiteDataTypes parseDataTypes(FlValue* args);
 
   /// Convert WebKitWebsiteDataTypes bitmask to string list.
   static FlValue* dataTypesToFlValue(WebKitWebsiteDataTypes types);

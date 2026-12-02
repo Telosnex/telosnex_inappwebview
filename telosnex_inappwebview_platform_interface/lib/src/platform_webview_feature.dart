@@ -174,6 +174,11 @@ class WebViewFeatureSpec {
     "CREATE_WEB_MESSAGE_CHANNEL",
   );
 
+  ///Whether the Android WebView provider supports deleting all browsing data.
+  static const DELETE_BROWSING_DATA = WebViewFeatureSpec._internal(
+    "DELETE_BROWSING_DATA",
+  );
+
   ///Feature for [isFeatureSupported]. This feature covers [InAppWebViewSettings.disabledActionModeMenuItems].
   static const DISABLED_ACTION_MODE_MENU_ITEMS = WebViewFeatureSpec._internal(
     "DISABLED_ACTION_MODE_MENU_ITEMS",

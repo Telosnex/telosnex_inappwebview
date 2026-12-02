@@ -31,9 +31,6 @@ namespace telosnex_inappwebview_plugin
       if (dataType == "WKWebsiteDataTypeServiceWorkerRegistrations") return COREWEBVIEW2_BROWSING_DATA_KINDS_SERVICE_WORKERS;
       return std::nullopt;
     }
-
-    // Number of WebsiteDataType values (WebsiteDataType.ALL).
-    constexpr size_t kAllWebsiteDataTypeCount = 10;
   }
 
   WebStorageManager::WebStorageManager(const TelosnexInappwebviewWindowsPlugin* plugin)
@@ -64,17 +61,22 @@ namespace telosnex_inappwebview_plugin
     auto webViewEnvironment = webViewEnvironmentId.has_value() && map_contains(plugin->webViewEnvironmentManager->webViewEnvironments, webViewEnvironmentId.value())
       ? plugin->webViewEnvironmentManager->webViewEnvironments.at(webViewEnvironmentId.value()).get() : nullptr;
 
-    auto dataTypes = get_fl_map_value<std::vector<std::string>>(arguments, "dataTypes", std::vector<std::string>{});
+    if (webViewEnvironmentId.has_value() && !webViewEnvironment) {
+      result->Error("0", "Unknown WebViewEnvironment; no browsing data was cleared.");
+      return;
+    }
+    const bool allTypes = get_fl_map_value<bool>(arguments, "all", false);
+    auto dataTypes = get_fl_map_value<std::string>(arguments, "dataTypes", std::vector<std::string>{});
     auto timestampMs = get_fl_map_value<int64_t>(arguments, "timestamp");
 
     auto result_ = std::shared_ptr<flutter::MethodResult<flutter::EncodableValue>>(std::move(result));
-    auto callback = [this, result_, dataTypes, timestampMs](WebViewEnvironment* webViewEnvironment)
+    auto callback = [this, result_, allTypes, dataTypes, timestampMs](WebViewEnvironment* webViewEnvironment)
       {
         if (!webViewEnvironment) {
           result_->Error("0", "Cannot obtain the WebViewEnvironment!");
           return;
         }
-        removeDataModifiedSince(webViewEnvironment, dataTypes, timestampMs, [result_](const bool& removed)
+        removeDataModifiedSince(webViewEnvironment, allTypes, dataTypes, timestampMs, [result_](const bool& removed)
           {
             if (removed) {
               result_->Success();
@@ -93,25 +95,19 @@ namespace telosnex_inappwebview_plugin
     }
   }
 
-  void WebStorageManager::removeDataModifiedSince(WebViewEnvironment* webViewEnvironment, const std::vector<std::string>& dataTypes, const int64_t& timestampMs, std::function<void(const bool&)> completionHandler) const
+  void WebStorageManager::removeDataModifiedSince(WebViewEnvironment* webViewEnvironment, bool allTypes, const std::vector<std::string>& dataTypes, const int64_t& timestampMs, std::function<void(const bool&)> completionHandler) const
   {
     int kinds = 0;
-    size_t knownTypes = 0;
-    for (const auto& dataType : dataTypes) {
-      if (dataType == "WKWebsiteDataTypeSessionStorage") {
-        knownTypes++;
-      }
-      auto kind = toBrowsingDataKind(dataType);
-      if (kind.has_value()) {
-        kinds |= kind.value();
-        knownTypes++;
-      }
-    }
-    // WebsiteDataType.ALL clears the whole profile: also autofill, saved
-    // passwords, history and settings.
-    const bool allTypes = knownTypes == kAllWebsiteDataTypeCount;
     if (allTypes) {
       kinds = COREWEBVIEW2_BROWSING_DATA_KINDS_ALL_PROFILE;
+    }
+    else {
+      for (const auto& dataType : dataTypes) {
+        auto kind = toBrowsingDataKind(dataType);
+        if (kind.has_value()) {
+          kinds |= kind.value();
+        }
+      }
     }
     if (kinds == 0) {
       completionHandler(true);
