@@ -51,6 +51,8 @@ jobs:
             echo "::endgroup::"
           done
           exit $status
+      - name: Release planner tests
+        run: dart test test/release_plan_test.dart
       - name: Example widget tests
         working-directory: telosnex_inappwebview/example
         run: flutter test --no-pub

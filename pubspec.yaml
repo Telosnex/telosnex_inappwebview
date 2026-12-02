@@ -24,3 +24,8 @@ workspace:
   - telosnex_inappwebview_web
   - telosnex_inappwebview_windows/example
   - telosnex_inappwebview_windows
+
+dev_dependencies:
+  pub_semver: ^2.2.0
+  test: ^1.25.0
+  yaml: ^3.1.3

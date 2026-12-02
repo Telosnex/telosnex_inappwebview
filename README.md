@@ -109,6 +109,37 @@ endorsed, so Flutter includes them.
   [`tool/rename_upstream.py`](https://github.com/Telosnex/telosnex_inappwebview/blob/master/tool/rename_upstream.py). The script
   applies the rename to them before the merge.
 
+### Release to pub.dev
+
+Bump each changed package's `version` and give it a nonempty `## <version>`
+section in its changelog. Merge those changes first. From the repository root
+on clean, up-to-date `master`, with Flutter, Git and an authenticated `gh`:
+
+```sh
+flutter pub get
+dart run tool/release.dart          # inspect; no tags or workflows created
+dart run tool/release.dart --apply  # publish the versions shown (needs tag push access)
+```
+
+The plan compares **each exact pubspec version** with pub.dev. Both commands
+check the live `origin/master` and show Unit and Integration push CI for HEAD;
+`--apply` requires both to have completed successfully. The interface goes
+first, then the six platform packages concurrently, then the app-facing
+package. **Each `pub-<package>-v<version>` tag gets its own push**: GitHub
+creates no push events if more than three tags are pushed at once. Do not use
+`git push --tags`. The existing `pub_publish.yml` runs the tests, pana gate
+and trusted publish; a manual workflow dispatch is only a validation run.
+
+It is safe to run the command again after an interruption. It skips versions
+already served by pub.dev and resumes existing publish runs. For an unpublished
+version with a tag at HEAD but no run, it waits three minutes for GitHub to
+index the run before deleting and pushing **only that tag** again. A tag at a
+different commit or a failed run stops the release; inspect the reported run
+and use GitHub's rerun if appropriate. New pushes get three minutes to appear;
+selected runs get thirty minutes to finish and pub.dev gets eight more to serve
+the version. No dependent level starts before confirmation. On a timeout,
+inspect Actions and pub.dev, then retry rather than pushing tags by hand.
+
 ## License and credits
 
 telosnex_inappwebview uses the Apache 2.0 license, as flutter_inappwebview
