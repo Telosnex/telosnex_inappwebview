@@ -1,3 +1,8 @@
+## 1.1.4
+
+- Requires `telosnex_inappwebview_linux` 1.0.5. Its WPE WebKit SDK is 2.54.4,
+  with bug fixes.
+
 ## 1.1.3
 
 - Raise the minimum native plugin versions for `WebsiteDataType.ALL`: use the engine’s all-data operation instead of relying on the website data types Dart can name. Android requires a WebView provider that supports `DELETE_BROWSING_DATA`.

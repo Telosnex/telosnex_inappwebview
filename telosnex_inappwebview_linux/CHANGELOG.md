@@ -1,3 +1,10 @@
+## 1.0.5
+
+- The prebuilt WPE WebKit SDK is now WPE WebKit 2.54.4. It fixes a GL file
+  descriptor leak with some Nvidia drivers, gamepad input to visible web views
+  that do not have focus, and several crashes. It also uses less memory.
+  See the [release notes](https://wpewebkit.org/release/wpewebkit-2.54.4.html).
+
 ## 1.0.4
 
 - Use WPE WebKit’s native all-types mask for `fetchDataRecords` and `removeDataFor`, matching `removeDataModifiedSince`.
