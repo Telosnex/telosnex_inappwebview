@@ -1,3 +1,7 @@
+## 1.1.5
+
+- Requires `telosnex_inappwebview_android` 1.0.4. `WebsiteDataType.ALL` removal since the epoch also works on a WebView older than 133.
+
 ## 1.1.4
 
 - Requires `telosnex_inappwebview_linux` 1.0.5. Its WPE WebKit SDK is 2.54.4,

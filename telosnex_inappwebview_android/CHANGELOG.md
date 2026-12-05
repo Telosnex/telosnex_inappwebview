@@ -1,3 +1,7 @@
+## 1.0.4
+
+- `removeDataModifiedSince` with ALL since the epoch also works on a WebView older than 133. The older APIs leave Cache Storage and service workers, so for each site that WebStorage lists, a hidden WebView opens a page of that site, without the network, and removes them. Then the older APIs remove cookies, web storage and the HTTP cache. The call fails with `DELETE_BROWSING_DATA_INCOMPLETE` if a site does not confirm the removal, and with `DELETE_BROWSING_DATA_BUSY` while another removal runs. `DELETE_BROWSING_DATA_UNSUPPORTED` remains for a WebView without service worker support.
+
 ## 1.0.3
 
 - Support clearing all browsing data since the epoch with AndroidX WebKit. Wait for completion and report when the installed WebView cannot perform the operation.
