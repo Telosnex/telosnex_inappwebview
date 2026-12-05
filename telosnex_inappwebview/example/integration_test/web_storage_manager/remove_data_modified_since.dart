@@ -28,6 +28,52 @@ const _seedJs = '''
 })()
 ''';
 
+// Android only: a WebView older than 133 needs a page of the site to remove
+// service workers. The other engines are not tested with one.
+//
+// The worker controls the whole origin and answers every navigation outside
+// /test_assets/ itself, without the network, like a site that serves its
+// pages offline. The removal must still remove it.
+const _serviceWorkerPath = '/web_storage_manager_sw.js';
+const _serviceWorkerJs = '''
+self.addEventListener('install', (event) => self.skipWaiting());
+self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
+self.addEventListener('fetch', (event) => {
+  const url = new URL(event.request.url);
+  if (event.request.mode === 'navigate' && !url.pathname.startsWith('/test_assets/')) {
+    event.respondWith(new Response('<!doctype html><title>worker page</title>',
+        {headers: {'content-type': 'text/html'}}));
+  }
+});
+''';
+
+/// Serves [_serviceWorkerJs]. Assets are served only below /test_assets/,
+/// and a worker there cannot control the whole origin.
+Future<bool> _serveServiceWorker(HttpRequest request) async {
+  if (request.requestedUri.path != _serviceWorkerPath) return false;
+  request.response.headers.contentType = ContentType(
+    'text',
+    'javascript',
+    charset: 'utf-8',
+  );
+  request.response.write(_serviceWorkerJs);
+  await request.response.close();
+  return true;
+}
+
+const _seedServiceWorkerJs =
+    '''
+(async () => {
+  await navigator.serviceWorker.register('$_serviceWorkerPath', {scope: '/'});
+  await navigator.serviceWorker.ready;
+  return (await navigator.serviceWorker.getRegistrations()).length;
+})()
+''';
+
+const _readServiceWorkersJs = '''
+(async () => (await navigator.serviceWorker.getRegistrations()).length)()
+''';
+
 const _readJs = '''
 (async () => {
   const names = indexedDB.databases
@@ -83,25 +129,13 @@ void removeDataModifiedSince() {
           dataTypes: Set.of(WebsiteDataType.ALL),
           date: DateTime.fromMillisecondsSinceEpoch(0),
         );
-    if (defaultTargetPlatform == TargetPlatform.android &&
-        !await WebViewFeature.isFeatureSupported(
-          WebViewFeature.DELETE_BROWSING_DATA,
-        )) {
-      // Older providers must not report a successful partial wipe.
-      await expectLater(
-        clearAll(),
-        throwsA(
-          isA<PlatformException>().having(
-            (e) => e.code,
-            'code',
-            'DELETE_BROWSING_DATA_UNSUPPORTED',
-          ),
-        ),
-      );
-      return;
-    }
+    // A WebView older than 133 takes the plugin's site-by-site removal.
+    final android = defaultTargetPlatform == TargetPlatform.android;
     final cookieUrl = _pageUrl;
     expect(await _runInPage(tester, _seedJs), isTrue);
+    if (android) {
+      expect(await _runInPage(tester, _seedServiceWorkerJs), 1);
+    }
     await CookieManager.instance().setCookie(
       url: cookieUrl,
       name: 'wsm_cookie',
@@ -130,6 +164,9 @@ void removeDataModifiedSince() {
     await clearAll();
 
     final cleared = await _runInPage(tester, _readJs);
+    if (android) {
+      expect(await _runInPage(tester, _readServiceWorkersJs), 0);
+    }
     expect(cleared['local'], isNull);
     expect(cleared['indexedDb'], isFalse);
     expect(cleared['cache'], isFalse);

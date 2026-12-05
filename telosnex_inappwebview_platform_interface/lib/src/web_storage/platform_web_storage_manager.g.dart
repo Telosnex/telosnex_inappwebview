@@ -161,7 +161,7 @@ enum PlatformWebStorageManagerMethod {
   ///
   ///**Officially Supported Platforms/Implementations**:
   ///- Android WebView ([Official API - WebStorageCompat.deleteBrowsingData](https://developer.android.com/reference/androidx/webkit/WebStorageCompat#deleteBrowsingData(android.webkit.WebStorage,java.lang.Runnable))):
-  ///    - Requires WebViewFeature.DELETE_BROWSING_DATA. Only WebsiteDataType.ALL with a date at or before the Unix epoch is supported.
+  ///    - Only WebsiteDataType.ALL with a date at or before the Unix epoch is supported. WebView 133 or later (WebViewFeature.DELETE_BROWSING_DATA) uses this API. An older WebView with service worker support removes Cache Storage and service workers site by site, then uses the older cookie, web storage and cache APIs. Fails with DELETE_BROWSING_DATA_INCOMPLETE if a site does not confirm the removal.
   ///- iOS WKWebView 9.0+ ([Official API - WKWebsiteDataStore.removeData](https://developer.apple.com/documentation/webkit/wkwebsitedatastore/1532938-removedata))
   ///- Linux WPE WebKit ([Official API - webkit_website_data_manager_clear](https://wpewebkit.org/reference/stable/wpe-webkit-2.0/method.WebsiteDataManager.clear.html))
   ///- macOS WKWebView ([Official API - WKWebsiteDataStore.removeData](https://developer.apple.com/documentation/webkit/wkwebsitedatastore/1532938-removedata))

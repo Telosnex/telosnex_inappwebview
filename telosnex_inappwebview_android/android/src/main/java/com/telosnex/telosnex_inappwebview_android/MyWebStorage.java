@@ -1,5 +1,6 @@
 package com.telosnex.telosnex_inappwebview_android;
 
+import android.os.Build;
 import android.webkit.ValueCallback;
 import android.webkit.WebStorage;
 
@@ -51,11 +52,24 @@ public class MyWebStorage extends ChannelDelegateImpl {
         // request to remove selected types or a more recent date range.
         if (!Boolean.TRUE.equals(call.argument("all")) || !Boolean.TRUE.equals(call.argument("allTime"))) {
           result.error("UNSUPPORTED_SCOPE", "Android only supports ALL since the epoch.", null);
-        } else if (!WebViewFeature.isFeatureSupported(WebViewFeature.DELETE_BROWSING_DATA)) {
-          result.error("DELETE_BROWSING_DATA_UNSUPPORTED",
-              "Update Android System WebView to clear all browsing data.", null);
         } else if (webStorageManager == null) {
           result.error("WEB_STORAGE_UNAVAILABLE", "No default WebStorage instance.", null);
+        } else if (!WebViewFeature.isFeatureSupported(WebViewFeature.DELETE_BROWSING_DATA)) {
+          // A WebView older than 133.
+          if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || !OlderWebViewDataRemover.isSupported()
+              || plugin == null || plugin.applicationContext == null) {
+            result.error("DELETE_BROWSING_DATA_UNSUPPORTED",
+                "Update Android System WebView to clear all browsing data.", null);
+          } else {
+            OlderWebViewDataRemover.removeAll(plugin.applicationContext, webStorageManager,
+                (errorCode, message) -> {
+                  if (errorCode == null) {
+                    result.success(null);
+                  } else {
+                    result.error(errorCode, message, null);
+                  }
+                });
+          }
         } else {
           WebStorageCompat.deleteBrowsingData(webStorageManager, () -> result.success(null));
         }

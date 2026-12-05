@@ -65,7 +65,35 @@ public class ServiceWorkerManager implements Disposable {
       return;
     }
     interceptor = isNull ? null : this;
-    if (!clientSet) {
+    ensureClientSet();
+  }
+
+  // Answers requests before the Dart interceptor; null: none.
+  @Nullable
+  private static volatile Interceptor nativeInterceptor;
+
+  /** Answers a service worker request natively, or returns null. */
+  public interface Interceptor {
+    @Nullable
+    WebResourceResponse shouldInterceptRequest(@NonNull WebResourceRequest request);
+  }
+
+  /**
+   * Sets the interceptor that the plugin itself uses, ahead of Dart. Returns
+   * false if this WebView has no service worker support.
+   */
+  public static boolean setNativeInterceptor(@Nullable Interceptor value) {
+    init();
+    if (serviceWorkerController == null) {
+      return false;
+    }
+    nativeInterceptor = value;
+    ensureClientSet();
+    return true;
+  }
+
+  private static void ensureClientSet() {
+    if (!clientSet && serviceWorkerController != null) {
       clientSet = true;
       serviceWorkerController.setServiceWorkerClient(ForwardingServiceWorkerClientCompat.INSTANCE);
     }
@@ -77,6 +105,13 @@ public class ServiceWorkerManager implements Disposable {
     @Nullable
     @Override
     public WebResourceResponse shouldInterceptRequest(@NonNull WebResourceRequest request) {
+      final Interceptor nativeFirst = nativeInterceptor;
+      if (nativeFirst != null) {
+        WebResourceResponse nativeResponse = nativeFirst.shouldInterceptRequest(request);
+        if (nativeResponse != null) {
+          return nativeResponse;
+        }
+      }
       final ServiceWorkerManager manager = interceptor;
       final ServiceWorkerChannelDelegate channelDelegate = manager != null ? manager.channelDelegate : null;
       if (channelDelegate == null) {
