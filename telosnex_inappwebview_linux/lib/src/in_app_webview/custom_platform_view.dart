@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+
 import 'dart:async';
 import 'dart:ui';
 
@@ -490,130 +491,86 @@ class _CustomPlatformViewState extends State<CustomPlatformView> {
                   if (_pointerKind == PointerDeviceKind.touch) {
                     return;
                   }
-                  _controller._setCursorPos(ev.localPosition);
-                },
-                onPointerDown: (ev) async {
-                  _reportSurfaceSize();
-
-                  final needsFocus = !_focusNode.hasFocus;
-                  if (needsFocus) {
-                    // IMPORTANT: Set the native focus state BEFORE sending the click
-                    // and AWAIT it to ensure WebKit has processed the focus change.
-                    // Without awaiting, WebKit may receive the click before it has
-                    // the focused activity state, causing the click to only activate
-                    // the view rather than focusing the clicked element.
-                    if (_controller.value.isInitialized) {
-                      await _controller._setFocused(true);
-                    }
-                    _focusNode.requestFocus();
-                  }
-
-                  _pointerKind = ev.kind;
-                  if (ev.kind == PointerDeviceKind.touch) {
-                    // Handle touch event
-                    _activeTouchPoints[ev.pointer] = ev.localPosition;
-                    _sendTouchEvent(
-                      0,
-                      ev.pointer,
-                      ev.localPosition,
-                    ); // 0 = down
-                    return;
-                  }
-
-                  // Update cursor position first
-                  _controller._setCursorPos(ev.localPosition);
-
-                  final button = _getButton(ev.buttons);
-                  _downButtons[ev.pointer] = button;
-
-                  // Detect double/triple click
-                  final now = DateTime.now();
-                  final timeSinceLastClick = _lastClickTime != null
-                      ? now.difference(_lastClickTime!)
-                      : const Duration(days: 1);
-                  final distanceFromLastClick = _lastClickPosition != null
-                      ? (ev.localPosition - _lastClickPosition!).distance
-                      : double.infinity;
-
-                  if (timeSinceLastClick < _doubleClickTimeout &&
-                      distanceFromLastClick < _doubleClickDistance) {
-                    _clickCount++;
-                    if (_clickCount > 3) _clickCount = 1;
-                  } else {
-                    _clickCount = 1;
-                  }
-
-                  _lastClickTime = now;
-                  _lastClickPosition = ev.localPosition;
-
-                  // Send click with count for double/triple click
-                  _controller._setPointerButtonStateWithClickCount(
-                    InAppWebViewPointerEventKind.down,
-                    button,
-                    _clickCount,
+                  _sendInOrder(
+                    () => _controller._setCursorPos(ev.localPosition),
                   );
                 },
+                onPointerDown: _handlePointerDown,
                 onPointerUp: (ev) {
                   _pointerKind = ev.kind;
                   if (ev.kind == PointerDeviceKind.touch) {
-                    // Handle touch event
-                    _activeTouchPoints[ev.pointer] = ev.localPosition;
-                    _sendTouchEvent(1, ev.pointer, ev.localPosition); // 1 = up
-                    _activeTouchPoints.remove(ev.pointer);
+                    _sendInOrder(() {
+                      _activeTouchPoints[ev.pointer] = ev.localPosition;
+                      _sendTouchEvent(1, ev.pointer, ev.localPosition); // up
+                      _activeTouchPoints.remove(ev.pointer);
+                    });
                     return;
                   }
+                  // Recorded at once by the press, even while the press
+                  // waits for focus, so a fast release is not lost.
                   final button = _downButtons.remove(ev.pointer);
-                  if (button != null) {
+                  if (button == null) return;
+                  _sendInOrder(() {
+                    // WebKit releases at its cursor: put it at the event.
+                    _controller._setCursorPos(ev.localPosition);
                     _controller._setPointerButtonState(
                       InAppWebViewPointerEventKind.up,
                       button,
                     );
-                  }
+                  });
                 },
                 onPointerCancel: (ev) {
                   _pointerKind = ev.kind;
                   if (ev.kind == PointerDeviceKind.touch) {
-                    // Handle touch cancel
-                    _activeTouchPoints.remove(ev.pointer);
-                    _sendTouchEvent(
-                      3,
-                      ev.pointer,
-                      ev.localPosition,
-                    ); // 3 = cancel
+                    _sendInOrder(() {
+                      _activeTouchPoints.remove(ev.pointer);
+                      _sendTouchEvent(
+                        3,
+                        ev.pointer,
+                        ev.localPosition,
+                      ); // cancel
+                    });
                     return;
                   }
                   final button = _downButtons.remove(ev.pointer);
-                  if (button != null) {
-                    _controller._setPointerButtonState(
+                  if (button == null) return;
+                  _sendInOrder(
+                    () => _controller._setPointerButtonState(
                       InAppWebViewPointerEventKind.cancel,
                       button,
-                    );
-                  }
+                    ),
+                  );
                 },
                 onPointerMove: (ev) {
                   _pointerKind = ev.kind;
                   if (ev.kind == PointerDeviceKind.touch) {
-                    // Handle touch move
-                    _activeTouchPoints[ev.pointer] = ev.localPosition;
-                    _sendTouchEvent(
-                      2,
-                      ev.pointer,
-                      ev.localPosition,
-                    ); // 2 = move
+                    _sendInOrder(() {
+                      _activeTouchPoints[ev.pointer] = ev.localPosition;
+                      _sendTouchEvent(2, ev.pointer, ev.localPosition); // move
+                    });
                     return;
                   }
-                  _controller._setCursorPos(ev.localPosition);
+                  _sendInOrder(
+                    () => _controller._setCursorPos(ev.localPosition),
+                  );
                 },
                 onPointerSignal: (signal) {
                   if (signal is PointerScrollEvent) {
-                    _controller._setScrollDelta(
-                      -signal.scrollDelta.dx,
-                      -signal.scrollDelta.dy,
+                    _sendInOrder(
+                      () => _controller._setScrollDelta(
+                        -signal.scrollDelta.dx,
+                        -signal.scrollDelta.dy,
+                      ),
                     );
                   }
                 },
                 onPointerPanZoomUpdate: (ev) {
-                  _controller._setScrollDelta(ev.panDelta.dx, ev.panDelta.dy);
+                  _sendInOrder(
+                    () => _controller._setScrollDelta(
+                      ev.panDelta.dx,
+                      ev.panDelta.dy,
+                    ),
+                  );
                 },
                 child: MouseRegion(
                   cursor: _cursor,
@@ -640,6 +597,110 @@ class _CustomPlatformViewState extends State<CustomPlatformView> {
             : const SizedBox(),
       ),
     );
+  }
+
+  /// Pointer input waiting for a press's focus change, in arrival order.
+  /// Null when nothing waits, so input is sent at once.
+  Future<void>? _inputQueue;
+
+  /// Sends pointer input now, or after the input that waits before it. A
+  /// press on an unfocused view waits for the native focus change; input
+  /// after it waits too, so a fast release cannot reach WebKit first.
+  void _sendInOrder(void Function() send) {
+    final queue = _inputQueue;
+    if (queue == null) {
+      send();
+    } else {
+      _queue(queue.then((_) => send()));
+    }
+  }
+
+  /// Like [_sendInOrder], and later input waits for [step] to complete.
+  void _sendAfter(Future<void> Function() step) {
+    final queue = _inputQueue;
+    _queue(queue == null ? step() : queue.then((_) => step()));
+  }
+
+  void _queue(Future<void> step) {
+    late final Future<void> queued;
+    queued = step.catchError((Object _) {}).whenComplete(() {
+      if (identical(_inputQueue, queued)) _inputQueue = null;
+    });
+    _inputQueue = queued;
+  }
+
+  void _handlePointerDown(PointerDownEvent ev) {
+    _reportSurfaceSize();
+    _pointerKind = ev.kind;
+    final needsFocus = !_focusNode.hasFocus;
+    if (ev.kind == PointerDeviceKind.touch) {
+      void sendTouch() {
+        _activeTouchPoints[ev.pointer] = ev.localPosition;
+        _sendTouchEvent(0, ev.pointer, ev.localPosition); // 0 = down
+      }
+
+      if (needsFocus) {
+        _sendAfter(() async {
+          await _focusForPress();
+          sendTouch();
+        });
+      } else {
+        _sendInOrder(sendTouch);
+      }
+      return;
+    }
+
+    // Record the button and click count now: the release may come before
+    // the press is sent.
+    final button = _getButton(ev.buttons);
+    _downButtons[ev.pointer] = button;
+
+    // Detect double/triple click
+    final now = DateTime.now();
+    final timeSinceLastClick = _lastClickTime != null
+        ? now.difference(_lastClickTime!)
+        : const Duration(days: 1);
+    final distanceFromLastClick = _lastClickPosition != null
+        ? (ev.localPosition - _lastClickPosition!).distance
+        : double.infinity;
+    if (timeSinceLastClick < _doubleClickTimeout &&
+        distanceFromLastClick < _doubleClickDistance) {
+      _clickCount++;
+      if (_clickCount > 3) _clickCount = 1;
+    } else {
+      _clickCount = 1;
+    }
+    _lastClickTime = now;
+    _lastClickPosition = ev.localPosition;
+    final clickCount = _clickCount;
+
+    void sendPress() {
+      _controller._setCursorPos(ev.localPosition);
+      _controller._setPointerButtonStateWithClickCount(
+        InAppWebViewPointerEventKind.down,
+        button,
+        clickCount,
+      );
+    }
+
+    if (needsFocus) {
+      _sendAfter(() async {
+        await _focusForPress();
+        sendPress();
+      });
+    } else {
+      _sendInOrder(sendPress);
+    }
+  }
+
+  /// Sets the native focus state BEFORE the press is sent, and awaits it, so
+  /// WebKit has the focused activity state. Without it, the click may only
+  /// activate the view rather than focus the clicked element.
+  Future<void> _focusForPress() async {
+    if (_controller.value.isInitialized) {
+      await _controller._setFocused(true);
+    }
+    if (mounted) _focusNode.requestFocus();
   }
 
   /// Sends a touch event to the webview with all active touch points
