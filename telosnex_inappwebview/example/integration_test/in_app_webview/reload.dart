@@ -64,9 +64,10 @@ void reload() {
       );
       final InAppWebViewController controller =
           await controllerCompleter.future;
-      // do not wait for pump to not miss the load event
-      tester.pump();
-      String? reloadUrl = await pageLoads.stream.first;
+      // Listen before the pump, so that the load event is not missed.
+      final Future<String> firstLoad = pageLoads.stream.first;
+      await tester.pump();
+      String? reloadUrl = await firstLoad;
       expect(reloadUrl, url.toString());
 
       await controller.reload();
