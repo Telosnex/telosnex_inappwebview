@@ -28,9 +28,10 @@ void loadData() {
     );
 
     final InAppWebViewController controller = await controllerCompleter.future;
-    // do not wait for pump to not miss the load event
-    tester.pump();
-    await pageLoads.stream.first;
+    // Listen before the pump, so that the load event is not missed.
+    final Future<String> firstLoad = pageLoads.stream.first;
+    await tester.pump();
+    await firstLoad;
 
     final data = """
 <!doctype html>
