@@ -217,16 +217,32 @@ void webViewWindows() {
         ),
         failed,
       );
-      popupWindowId.value = await _windowStep(
+      final windowId = await _windowStep(
         'onCreateWindow',
         onCreateWindowCompleter.future,
         failed,
       );
-      await _windowStep(
-        'pump the popup',
-        _pumpUntilBuilt(tester, popupKey),
-        failed,
-      );
+      if (defaultTargetPlatform == TargetPlatform.windows) {
+        // A popup pump can finish on a skipped frame. If the next pump
+        // stalls, its timeout leaves a pending frame and breaks later tests.
+        // Draw scheduled frames for the rest of this test instead.
+        final binding = tester.binding as LiveTestWidgetsFlutterBinding;
+        final previousPolicy = binding.framePolicy;
+        addTearDown(() => binding.framePolicy = previousPolicy);
+        binding.framePolicy =
+            LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+        popupWindowId.value = windowId;
+        // Ask the engine directly in case the scheduler still counts a
+        // skipped frame as pending.
+        binding.platformDispatcher.scheduleFrame();
+      } else {
+        popupWindowId.value = windowId;
+        await _windowStep(
+          'pump the popup',
+          _pumpUntilBuilt(tester, popupKey),
+          failed,
+        );
+      }
 
       await _windowStep('popup onWebViewCreated', popupCreated.future, failed);
       final String windowUrlLoaded = await _windowStep(
