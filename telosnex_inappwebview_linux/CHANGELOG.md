@@ -1,3 +1,9 @@
+## 1.0.6
+
+- A fast click on a web view that does not have focus is no longer lost.
+  Pointer input is now sent in arrival order while the press waits for focus,
+  and the release is sent at its own position.
+
 ## 1.0.5
 
 - The prebuilt WPE WebKit SDK is now WPE WebKit 2.54.4. It fixes a GL file
