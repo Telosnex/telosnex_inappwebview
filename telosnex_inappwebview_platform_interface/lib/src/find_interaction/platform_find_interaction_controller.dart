@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter_inappwebview_internal_annotations/flutter_inappwebview_internal_annotations.dart';
+import 'package:telosnex_inappwebview_internal_annotations/telosnex_inappwebview_internal_annotations.dart';
 import 'package:telosnex_inappwebview_platform_interface/src/types/disposable.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import '../in_app_webview/in_app_webview_settings.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_inappwebview_internal_annotations/flutter_inappwebview_internal_annotations.dart';
+import 'package:telosnex_inappwebview_internal_annotations/telosnex_inappwebview_internal_annotations.dart';
 
 import '../types/main.dart';
 import '../types/print_job_color_mode.dart';

@@ -12,6 +12,9 @@ renamed files:
 
 Renames file paths and contents:
   Dart packages        flutter_inappwebview*        -> telosnex_inappwebview*
+  Annotations package  dev_packages/flutter_inappwebview_internal_annotations
+                       -> telosnex_inappwebview_internal_annotations (at the
+                       root, where tool/release.dart looks for packages)
   Android package      com.pichillilorenzo.*        -> com.telosnex.*
   Method channels      com.pichillilorenzo/...      -> com.telosnex/...
   C, C++ and CMake     FLUTTER_INAPPWEBVIEW*, FlutterInappwebview*
@@ -24,7 +27,6 @@ Keeps:
   The JavaScript API of pages: window.flutter_inappwebview (the default
   javaScriptBridgeName), flutterInAppWebViewPlatformReady,
   _flutter_inappwebview_* properties. Renaming them would break pages.
-  flutter_inappwebview_internal_annotations (upstream's published package).
   URLs, except this fork's (github.com/Telosnex/flutter_inappwebview).
   CHANGELOG.md, LICENSE, .all-contributorsrc.
 """
@@ -34,7 +36,6 @@ import subprocess
 import sys
 
 KEEP_FILES = re.compile(r'(^|/)(CHANGELOG\.md|LICENSE[^/]*|\.all-contributorsrc)$')
-KEEP_DIRS = ('dev_packages/flutter_inappwebview_internal_annotations/',)
 
 # Bridge-name defaults: "flutter_inappwebview" on these lines is the
 # JavaScript object pages use.
@@ -50,7 +51,6 @@ def rename_text(s):
         masks.append(m.group(0))
         return f'\x00{len(masks) - 1}\x00'
 
-    s = re.sub(r'flutter_inappwebview_internal_annotations', mask, s)
     s = URL.sub(lambda m: m.group(0) if 'Telosnex/flutter_inappwebview' in m.group(0)
                 or 'telosnex/flutter_inappwebview' in m.group(0) else mask(m), s)
     s = re.sub(r'(?<!com\.)pichillilorenzo/flutter_inappwebview', mask, s)
@@ -58,6 +58,8 @@ def rename_text(s):
         re.sub(r'[\'"]flutter_inappwebview[\'"]', mask, line) if BRIDGE_LINE.search(line) else line
         for line in s.split('\n'))
 
+    s = s.replace('dev_packages/flutter_inappwebview_internal_annotations',
+                  'flutter_inappwebview_internal_annotations')
     s = s.replace('com.pichillilorenzo.flutter_inappwebview', 'com.telosnex.telosnex_inappwebview')
     s = s.replace('com.pichillilorenzo', 'com.telosnex')
     s = s.replace('com/pichillilorenzo/', 'com/telosnex/')
@@ -76,10 +78,10 @@ def rename_text(s):
 
 
 def rename_path(p):
-    if p.startswith(KEEP_DIRS):
-        return p
+    p = p.replace('dev_packages/flutter_inappwebview_internal_annotations/',
+                  'flutter_inappwebview_internal_annotations/')
     p = p.replace('com/pichillilorenzo/', 'com/telosnex/')
-    p = re.sub(r'flutter_inappwebview(?!_internal_annotations)', 'telosnex_inappwebview', p)
+    p = re.sub(r'flutter_inappwebview', 'telosnex_inappwebview', p)
     p = p.replace('FlutterInappwebview', 'TelosnexInappwebview')
     p = re.sub(r'\bInAppWebViewFlutterPlugin\b', 'TelosnexInAppWebViewPlugin', p)
     return p
@@ -93,7 +95,7 @@ def main():
     for f in files:
         if os.path.islink(f) or not os.path.isfile(f):
             continue
-        if not (KEEP_FILES.search(f) or f.startswith(KEEP_DIRS)) and f != 'tool/rename_upstream.py':
+        if not KEEP_FILES.search(f) and f != 'tool/rename_upstream.py':
             try:
                 with open(f, encoding='utf-8', newline='') as h:
                     text = h.read()

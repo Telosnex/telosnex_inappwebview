@@ -165,8 +165,8 @@
       "flutterMode": "release"
     },
     {
-      "name": "flutter_inappwebview_internal_annotations",
-      "cwd": "dev_packages/flutter_inappwebview_internal_annotations",
+      "name": "telosnex_inappwebview_internal_annotations",
+      "cwd": "dev_packages/telosnex_inappwebview_internal_annotations",
       "request": "launch",
       "type": "dart"
     },

@@ -1,0 +1,11 @@
+name: telosnex_inappwebview_internal_annotations
+description: Internal annotations used by the code generator of the telosnex_inappwebview plugin.
+version: 1.0.0
+homepage: https://github.com/Telosnex/telosnex_inappwebview
+repository: https://github.com/Telosnex/telosnex_inappwebview/tree/master/telosnex_inappwebview_internal_annotations
+issue_tracker: https://github.com/Telosnex/telosnex_inappwebview/issues
+
+environment:
+  sdk: ^3.8.0
+
+resolution: workspace

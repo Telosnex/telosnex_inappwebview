@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_inappwebview_internal_annotations/flutter_inappwebview_internal_annotations.dart';
+import 'package:telosnex_inappwebview_internal_annotations/telosnex_inappwebview_internal_annotations.dart';
 import 'package:telosnex_inappwebview_platform_interface/telosnex_inappwebview_platform_interface.dart';
 
 import '../types/action_mode_menu_item.dart';

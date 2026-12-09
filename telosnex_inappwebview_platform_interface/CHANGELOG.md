@@ -1,3 +1,7 @@
+## 1.1.4
+
+- Use `telosnex_inappwebview_internal_annotations` instead of upstream's `flutter_inappwebview_internal_annotations`.
+
 ## 1.1.3
 
 - Document that Android `removeDataModifiedSince` with `WebsiteDataType.ALL` also works on a WebView older than 133.
