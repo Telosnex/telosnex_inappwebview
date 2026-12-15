@@ -1,3 +1,10 @@
+## 1.0.7
+
+- The prebuilt WPE WebKit SDK is now WPE WebKit 2.54.5. It fixes font optical
+  sizing, media loaded over custom URI schemes, WebXR jitter, and several
+  crashes and rendering problems. 2.54.5 has no security advisory.
+  See the [release notes](https://wpewebkit.org/release/wpewebkit-2.54.5.html).
+
 ## 1.0.6
 
 - A fast click on a web view that does not have focus is no longer lost.
