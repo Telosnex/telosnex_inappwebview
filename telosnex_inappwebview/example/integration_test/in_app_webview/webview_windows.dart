@@ -42,6 +42,12 @@ Future<T> _windowStep<T>(
 /// Passing pumps took 7-69 ms, and creation followed within 33 ms. Off
 /// Android and the web, frames are drawn only when the test pumps, so a
 /// popup missed by that pump stayed unbuilt while the test waited.
+///
+/// Each retry also asks the engine for a frame. On Windows ARM64 with
+/// WebView2 159, about 1 run in 10 drew no frame for 15 s: the scheduler
+/// had hasScheduledFrame set, so tester.pump() did not ask the engine
+/// again, and the engine had no frame request. A direct
+/// PlatformDispatcher.scheduleFrame() started frames again at once.
 Future<void> _pumpUntilBuilt(
   WidgetTester tester,
   GlobalKey key, {
@@ -57,6 +63,7 @@ Future<void> _pumpUntilBuilt(
       throw TestFailure('$key not built after $pumps pumps');
     }
     _windowLog('$key not built by pump $pumps; pumping again');
+    tester.binding.platformDispatcher.scheduleFrame();
     await tester.pump(const Duration(milliseconds: 50));
   }
 }

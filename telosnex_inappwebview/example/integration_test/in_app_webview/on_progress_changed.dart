@@ -12,7 +12,11 @@ void onProgressChanged() {
         textDirection: TextDirection.ltr,
         child: InAppWebView(
           key: GlobalKey(),
-          initialUrlRequest: URLRequest(url: testUrl1),
+          // The local test server: github.com sometimes sent nothing for
+          // the whole minute, and the test timed out.
+          initialUrlRequest: URLRequest(
+            url: WebUri('http://${environment["NODE_SERVER_IP"]}:8082/'),
+          ),
           initialSettings: InAppWebViewSettings(clearCache: true),
           onProgressChanged: (controller, progress) {
             if (progress == 100 && !onProgressChangedCompleter.isCompleted) {

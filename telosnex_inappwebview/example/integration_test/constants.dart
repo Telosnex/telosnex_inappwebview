@@ -20,7 +20,10 @@ final testWebPlatformBaseUrl = WebUri(
 final testWebPlatformUrl1 = WebUri('${testWebPlatformBaseUrl}page.html');
 final testWebPlatformUrl2 = WebUri('${testWebPlatformBaseUrl}page-2.html');
 final testWebPlatformUrl3 = WebUri('${testWebPlatformBaseUrl}heavy-page.html');
-final testNotAWebsiteUrl = WebUri('https://www.notawebsite..com/');
+// A valid host name that never resolves (RFC 6761 reserves .invalid). Not
+// www.notawebsite..com: WebView2 159 rejects its empty label as an invalid
+// URL (net::ERR_INVALID_URL, reported as UNKNOWN), before any host lookup.
+final testNotAWebsiteUrl = WebUri('https://www.notawebsite.invalid/');
 final testChromeSafeBrowsingMalware = WebUri(
   'chrome://safe-browsing/match?type=malware',
 );

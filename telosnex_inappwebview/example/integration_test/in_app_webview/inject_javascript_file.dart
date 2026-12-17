@@ -37,7 +37,7 @@ void injectJavascriptFile() {
       await pageLoaded.future;
 
       await controller.injectJavascriptFileFromUrl(
-        urlFile: WebUri('https://www.notawebsite..com/jquery-3.3.1.min.js'),
+        urlFile: WebUri('${testNotAWebsiteUrl}jquery-3.3.1.min.js'),
         scriptHtmlTagAttributes: ScriptHtmlTagAttributes(
           id: 'jquery-error',
           onError: () {
