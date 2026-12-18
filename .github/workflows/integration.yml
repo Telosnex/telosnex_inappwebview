@@ -79,7 +79,7 @@ jobs:
             "${runtime[@]}" > /dev/null
           mkdir -p "$XDG_RUNTIME_DIR"
           chmod 700 "$XDG_RUNTIME_DIR"
-      - uses: Telosnex/telosnex_ci_tools/actions/setup-flutter@cc3eff6ad357ebf4e3fdb069e2d44307e2dcc28d # v0.5.29
+      - uses: Telosnex/telosnex_ci_tools/actions/setup-flutter@87aa43207563577a487948df00ac33466705476e # v0.5.30
       - run: npm ci
         if: ${{ env.SUITE == 'example' }}
         working-directory: test_node_server
@@ -160,7 +160,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: Telosnex/telosnex_ci_tools/actions/setup-flutter@cc3eff6ad357ebf4e3fdb069e2d44307e2dcc28d # v0.5.29
+      - uses: Telosnex/telosnex_ci_tools/actions/setup-flutter@87aa43207563577a487948df00ac33466705476e # v0.5.30
       - run: npm ci
         working-directory: test_node_server
       - run: flutter pub get
@@ -247,12 +247,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: Telosnex/telosnex_ci_tools/actions/setup-flutter@cc3eff6ad357ebf4e3fdb069e2d44307e2dcc28d # v0.5.29
+      - uses: Telosnex/telosnex_ci_tools/actions/setup-flutter@87aa43207563577a487948df00ac33466705476e # v0.5.30
       - run: npm ci
         working-directory: test_node_server
       - run: flutter pub get
         working-directory: telosnex_inappwebview/example
-      - uses: Telosnex/telosnex_ci_tools/actions/ios-simulator-boot@cc3eff6ad357ebf4e3fdb069e2d44307e2dcc28d # v0.5.29
+      - uses: Telosnex/telosnex_ci_tools/actions/ios-simulator-boot@87aa43207563577a487948df00ac33466705476e # v0.5.30
         id: simulator
       - name: Example integration suite
         env:
@@ -286,12 +286,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: Telosnex/telosnex_ci_tools/actions/setup-flutter@cc3eff6ad357ebf4e3fdb069e2d44307e2dcc28d # v0.5.29
+      - uses: Telosnex/telosnex_ci_tools/actions/setup-flutter@87aa43207563577a487948df00ac33466705476e # v0.5.30
       - run: npm ci
         working-directory: test_node_server
       - run: flutter pub get
         working-directory: telosnex_inappwebview/example
-      - uses: Telosnex/telosnex_ci_tools/actions/android-emulator@cc3eff6ad357ebf4e3fdb069e2d44307e2dcc28d # v0.5.29
+      - uses: Telosnex/telosnex_ci_tools/actions/android-emulator@87aa43207563577a487948df00ac33466705476e # v0.5.30
         id: emulator
         with:
           api-level: '36'
@@ -364,11 +364,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: Telosnex/telosnex_ci_tools/actions/setup-flutter@cc3eff6ad357ebf4e3fdb069e2d44307e2dcc28d # v0.5.29
+      - uses: Telosnex/telosnex_ci_tools/actions/setup-flutter@87aa43207563577a487948df00ac33466705476e # v0.5.30
       # 172.17.0.1 is the runner, from Docker's default bridge.
       - name: The test server address
         run: NODE_SERVER_IP=172.17.0.1 dart tool/env.dart
-      - uses: Telosnex/telosnex_ci_tools/actions/android-test-apks@cc3eff6ad357ebf4e3fdb069e2d44307e2dcc28d # v0.5.29
+      - uses: Telosnex/telosnex_ci_tools/actions/android-test-apks@87aa43207563577a487948df00ac33466705476e # v0.5.30
         with:
           working-directory: telosnex_inappwebview/example
           targets: integration_test/webview_flutter_test.dart
@@ -385,8 +385,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: Telosnex/telosnex_ci_tools/actions/setup-flutter@cc3eff6ad357ebf4e3fdb069e2d44307e2dcc28d # v0.5.29
-      - uses: Telosnex/telosnex_ci_tools/actions/download-artifact@cc3eff6ad357ebf4e3fdb069e2d44307e2dcc28d # v0.5.29
+      - uses: Telosnex/telosnex_ci_tools/actions/setup-flutter@87aa43207563577a487948df00ac33466705476e # v0.5.30
+      - uses: Telosnex/telosnex_ci_tools/actions/download-artifact@87aa43207563577a487948df00ac33466705476e # v0.5.30
         with:
           name: android-test-apks
           path: ${{ runner.temp }}/apks
@@ -395,7 +395,7 @@ jobs:
       - name: Start the test server
         working-directory: test_node_server
         run: node index.js > "$RUNNER_TEMP/node.log" 2>&1 &
-      - uses: Telosnex/telosnex_ci_tools/actions/android-arm64-container@cc3eff6ad357ebf4e3fdb069e2d44307e2dcc28d # v0.5.29
+      - uses: Telosnex/telosnex_ci_tools/actions/android-arm64-container@87aa43207563577a487948df00ac33466705476e # v0.5.30
         with:
           apks: ${{ runner.temp }}/apks
           idle-minutes: '15'
@@ -413,12 +413,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: Telosnex/telosnex_ci_tools/actions/setup-flutter@cc3eff6ad357ebf4e3fdb069e2d44307e2dcc28d # v0.5.29
+      - uses: Telosnex/telosnex_ci_tools/actions/setup-flutter@87aa43207563577a487948df00ac33466705476e # v0.5.30
       - run: npm ci
         working-directory: test_node_server
       - run: flutter pub get
         working-directory: telosnex_inappwebview/example
-      - uses: Telosnex/telosnex_ci_tools/actions/web-driver@cc3eff6ad357ebf4e3fdb069e2d44307e2dcc28d # v0.5.29
+      - uses: Telosnex/telosnex_ci_tools/actions/web-driver@87aa43207563577a487948df00ac33466705476e # v0.5.30
         with:
           browser: chrome
           artifact-name: logs-web
