@@ -1,17 +1,17 @@
 {
   "schema": 1,
-  "key": "86e6c14e04fe28e797d5b7c0db0cdf27227325af0c43cce3d9bd0527dfb42eef",
-  "tag": "wpe-sdk-86e6c14e04fe28e7",
+  "key": "23599c5744ee06deb45e42cc54bd53f86cc34be277d00ac329c0bc2b97a67a33",
+  "tag": "wpe-sdk-23599c5744ee06de",
   "targets": {
     "debian-13-arm64": {
       "target": "debian-13-arm64",
       "archive": "wpe-sdk-debian-13-arm64.tar.zst",
-      "sha256": "1986dff026643d2715d7b54897041adb3e1560db0ba81a6b1ce6133a0369035f",
-      "bytes": 46042850,
+      "sha256": "ac714669d5191846ff4c4048b827af05fce22bb541bf08b7cecb4c4edb6cad5d",
+      "bytes": 46030135,
       "buildPrefix": "/opt/wpe-sdk",
       "libwpe": "1.16.3",
       "wpebackendFdo": "1.16.1",
-      "wpewebkit": "2.54.5",
+      "wpewebkit": "2.54.6",
       "compiler": "cc (Debian 14.2.0-19) 14.2.0",
       "glibc": "2.41",
       "runtimePackages": [
@@ -108,17 +108,17 @@
         "xdg-dbus-proxy",
         "zlib1g"
       ],
-      "url": "https://github.com/Telosnex/telosnex_inappwebview/releases/download/wpe-sdk-86e6c14e04fe28e7/wpe-sdk-debian-13-arm64.tar.zst"
+      "url": "https://github.com/Telosnex/telosnex_inappwebview/releases/download/wpe-sdk-23599c5744ee06de/wpe-sdk-debian-13-arm64.tar.zst"
     },
     "ubuntu-26.04-arm64": {
       "target": "ubuntu-26.04-arm64",
       "archive": "wpe-sdk-ubuntu-26.04-arm64.tar.zst",
-      "sha256": "b0ee3deb7f671025e4f7cc24c4c7a0c21458ff6a966c20e41148e898c2b1dfcd",
-      "bytes": 48825570,
+      "sha256": "638dadff70367f176464d4c582e9656b57737166665818b8e264720a91184858",
+      "bytes": 48832756,
       "buildPrefix": "/opt/wpe-sdk",
       "libwpe": "1.16.3",
       "wpebackendFdo": "1.16.1",
-      "wpewebkit": "2.54.5",
+      "wpewebkit": "2.54.6",
       "compiler": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
       "glibc": "2.43",
       "runtimePackages": [
@@ -211,17 +211,17 @@
         "xdg-dbus-proxy",
         "zlib1g"
       ],
-      "url": "https://github.com/Telosnex/telosnex_inappwebview/releases/download/wpe-sdk-86e6c14e04fe28e7/wpe-sdk-ubuntu-26.04-arm64.tar.zst"
+      "url": "https://github.com/Telosnex/telosnex_inappwebview/releases/download/wpe-sdk-23599c5744ee06de/wpe-sdk-ubuntu-26.04-arm64.tar.zst"
     },
     "ubuntu-26.04-x64": {
       "target": "ubuntu-26.04-x64",
       "archive": "wpe-sdk-ubuntu-26.04-x64.tar.zst",
-      "sha256": "588b2c631ab56712149d1a44ceeed4e01bdbda0bb42cdb4517157ff46e1434fd",
-      "bytes": 48497107,
+      "sha256": "84313cbd04feac6453d219c564f836f2ca544f770603ad42ccfab957d6f39127",
+      "bytes": 48568231,
       "buildPrefix": "/opt/wpe-sdk",
       "libwpe": "1.16.3",
       "wpebackendFdo": "1.16.1",
-      "wpewebkit": "2.54.5",
+      "wpewebkit": "2.54.6",
       "compiler": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
       "glibc": "2.43",
       "runtimePackages": [
@@ -314,7 +314,7 @@
         "xdg-dbus-proxy",
         "zlib1g"
       ],
-      "url": "https://github.com/Telosnex/telosnex_inappwebview/releases/download/wpe-sdk-86e6c14e04fe28e7/wpe-sdk-ubuntu-26.04-x64.tar.zst"
+      "url": "https://github.com/Telosnex/telosnex_inappwebview/releases/download/wpe-sdk-23599c5744ee06de/wpe-sdk-ubuntu-26.04-x64.tar.zst"
     }
   }
 }
