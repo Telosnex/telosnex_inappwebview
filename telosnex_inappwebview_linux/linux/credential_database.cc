@@ -102,6 +102,16 @@ std::string CredentialDatabase::makeKey(const ProtectionSpace& ps) {
   return oss.str();
 }
 
+std::vector<ProtectionSpace> CredentialDatabase::storedSpaces(const ProtectionSpace& ps) {
+  std::vector<ProtectionSpace> spaces = {ps};
+  if (ps.protocol == "http" && (ps.port == 0 || ps.port == 80)) {
+    ProtectionSpace other = ps;
+    other.port = ps.port == 0 ? 80 : 0;
+    spaces.push_back(other);
+  }
+  return spaces;
+}
+
 std::string CredentialDatabase::makeLabel(const ProtectionSpace& ps, const std::string& username) {
   std::ostringstream oss;
   oss << "InAppWebView: " << username << "@" << ps.host;
@@ -373,18 +383,21 @@ CredentialDatabase::getAllAuthCredentials() {
 
 std::vector<Credential> CredentialDatabase::getHttpAuthCredentials(
     const ProtectionSpace& protectionSpace) {
-  std::string key = makeKey(protectionSpace);
-
-  auto it = credentials_index_.find(key);
-  if (it == credentials_index_.end()) {
-    return {};
-  }
-
   std::vector<Credential> creds;
-  for (const auto& username : it->second) {
-    auto cred = lookupCredential(protectionSpace, username);
-    if (cred.has_value()) {
-      creds.push_back(cred.value());
+  for (const auto& space : storedSpaces(protectionSpace)) {
+    auto it = credentials_index_.find(makeKey(space));
+    if (it == credentials_index_.end()) {
+      continue;
+    }
+    for (const auto& username : it->second) {
+      if (std::any_of(creds.begin(), creds.end(),
+                      [&](const Credential& c) { return c.username == username; })) {
+        continue;
+      }
+      auto cred = lookupCredential(space, username);
+      if (cred.has_value()) {
+        creds.push_back(cred.value());
+      }
     }
   }
 
@@ -425,18 +438,17 @@ std::optional<Credential> CredentialDatabase::lookupCredential(
 
 std::optional<Credential> CredentialDatabase::lookupFirstCredential(
     const ProtectionSpace& protectionSpace) {
-  std::string key = makeKey(protectionSpace);
-
-  auto it = credentials_index_.find(key);
-  if (it == credentials_index_.end() || it->second.empty()) {
-    return std::nullopt;
-  }
-
   // Return the first available credential
-  for (const auto& username : it->second) {
-    auto cred = lookupCredential(protectionSpace, username);
-    if (cred.has_value()) {
-      return cred;
+  for (const auto& space : storedSpaces(protectionSpace)) {
+    auto it = credentials_index_.find(makeKey(space));
+    if (it == credentials_index_.end()) {
+      continue;
+    }
+    for (const auto& username : it->second) {
+      auto cred = lookupCredential(space, username);
+      if (cred.has_value()) {
+        return cred;
+      }
     }
   }
 
@@ -485,10 +497,30 @@ void CredentialDatabase::setHttpAuthCredential(const ProtectionSpace& protection
   }
 
   saveIndex();
+
+  // An older password for this login must not stay under the other port.
+  for (const auto& space : storedSpaces(protectionSpace)) {
+    if (space == protectionSpace) {
+      continue;
+    }
+    auto it = credentials_index_.find(makeKey(space));
+    if (it != credentials_index_.end() &&
+        std::find(it->second.begin(), it->second.end(), credential.username) !=
+            it->second.end()) {
+      removeStoredCredential(space, credential);
+    }
+  }
 }
 
 void CredentialDatabase::removeHttpAuthCredential(const ProtectionSpace& protectionSpace,
                                                   const Credential& credential) {
+  for (const auto& space : storedSpaces(protectionSpace)) {
+    removeStoredCredential(space, credential);
+  }
+}
+
+void CredentialDatabase::removeStoredCredential(const ProtectionSpace& protectionSpace,
+                                                const Credential& credential) {
   GError* error = nullptr;
 
   secret_password_clear_sync(
@@ -526,37 +558,37 @@ void CredentialDatabase::removeHttpAuthCredential(const ProtectionSpace& protect
 }
 
 void CredentialDatabase::removeHttpAuthCredentials(const ProtectionSpace& protectionSpace) {
-  std::string key = makeKey(protectionSpace);
-
-  auto it = credentials_index_.find(key);
-  if (it == credentials_index_.end()) {
-    return;
-  }
-
-  // Remove all credentials for this protection space
-  for (const auto& username : it->second) {
-    GError* error = nullptr;
-
-    secret_password_clear_sync(
-        getSchema(),
-        nullptr,
-        &error,
-      "appId", app_id_.c_str(),
-        "host", protectionSpace.host.c_str(),
-        "port", protectionSpace.port,
-        "protocol", protectionSpace.protocol.value_or("").c_str(),
-        "realm", protectionSpace.realm.value_or("").c_str(),
-        "username", username.c_str(),
-        NULL);
-
-    if (error != nullptr) {
-      errorLog(std::string("CredentialDatabase: Failed to remove credential: ") + error->message);
-      g_error_free(error);
+  for (const auto& space : storedSpaces(protectionSpace)) {
+    auto it = credentials_index_.find(makeKey(space));
+    if (it == credentials_index_.end()) {
+      continue;
     }
-  }
 
-  credentials_index_.erase(it);
-  saveIndex();
+    // Remove all credentials for this protection space
+    for (const auto& username : it->second) {
+      GError* error = nullptr;
+
+      secret_password_clear_sync(
+          getSchema(),
+          nullptr,
+          &error,
+          "appId", app_id_.c_str(),
+          "host", space.host.c_str(),
+          "port", space.port,
+          "protocol", space.protocol.value_or("").c_str(),
+          "realm", space.realm.value_or("").c_str(),
+          "username", username.c_str(),
+          NULL);
+
+      if (error != nullptr) {
+        errorLog(std::string("CredentialDatabase: Failed to remove credential: ") + error->message);
+        g_error_free(error);
+      }
+    }
+
+    credentials_index_.erase(it);
+    saveIndex();
+  }
 }
 
 void CredentialDatabase::clearAllAuthCredentials() {

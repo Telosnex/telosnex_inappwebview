@@ -91,7 +91,10 @@ jobs:
           status=0
           for f in integration_test/*_test.dart; do
             echo "::group::$f"
-            timeout "$IAW_LIMIT" dbus-run-session -- xvfb-run -a flutter test "$f" -d linux -r expanded || status=1
+            # An unlocked keyring: saved HTTP logins are stored as secrets.
+            timeout "$IAW_LIMIT" dbus-run-session -- bash -c '
+              echo | gnome-keyring-daemon --unlock --components=secrets > /dev/null 2>&1
+              exec xvfb-run -a flutter test "$1" -d linux -r expanded' _ "$f" || status=1
             echo "::endgroup::"
           done
           exit $status

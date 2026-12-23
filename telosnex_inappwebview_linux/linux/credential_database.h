@@ -115,6 +115,15 @@ class CredentialDatabase : public ChannelDelegate {
   static std::string getIndexPath(const std::string& app_id);
   static std::string makeKey(const ProtectionSpace& ps);
 
+  // The spaces a login for `ps` can be stored under, `ps` first. WPE WebKit
+  // before 2.54.6 reported port 0 for http on port 80, and later versions
+  // report 80, so for http the two ports are the same space.
+  static std::vector<ProtectionSpace> storedSpaces(const ProtectionSpace& ps);
+
+  // Removes a login stored under exactly this space.
+  void removeStoredCredential(const ProtectionSpace& protectionSpace,
+                              const Credential& credential);
+
   // Generate a human-readable label for the credential
   static std::string makeLabel(const ProtectionSpace& ps, const std::string& username);
 
