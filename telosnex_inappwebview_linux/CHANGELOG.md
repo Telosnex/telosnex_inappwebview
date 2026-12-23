@@ -1,3 +1,12 @@
+## 1.0.8
+
+- The prebuilt WPE WebKit SDK is now WPE WebKit 2.54.6. It fixes several
+  crashes and rendering problems. 2.54.6 has no security advisory.
+  See the [release notes](https://wpewebkit.org/release/wpewebkit-2.54.6.html).
+- WPE WebKit now reports port 80, not 0, in the HTTP authentication challenge
+  of an `http` site on the default port. Logins saved under either port are
+  still found, replaced and removed.
+
 ## 1.0.7
 
 - The prebuilt WPE WebKit SDK is now WPE WebKit 2.54.5. It fixes font optical

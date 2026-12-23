@@ -1,3 +1,8 @@
+## 1.1.7
+
+- Requires `telosnex_inappwebview_linux` 1.0.8. Its WPE WebKit SDK is 2.54.6,
+  with bug fixes.
+
 ## 1.1.6
 
 - Requires `telosnex_inappwebview_linux` 1.0.7. Its WPE WebKit SDK is 2.54.5,
