@@ -1,3 +1,8 @@
+## 1.0.3
+
+- A page that WebView2 blocks for a bad certificate calls `onReceivedError`. Before, its load ended with no event.
+- `onReceivedError` gets the URL of the page that failed, also after a redirect. Before, it could get `about:blank` or the previous page's URL.
+
 ## 1.0.2
 
 - Pass all-data requests explicitly to WebView2 instead of counting data types. Reject unknown WebView environments rather than clearing the default profile.

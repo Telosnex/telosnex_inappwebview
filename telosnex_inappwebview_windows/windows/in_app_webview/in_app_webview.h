@@ -254,7 +254,6 @@ namespace telosnex_inappwebview_plugin
       return pageFrameId_;
     }
 
-    static bool isSslError(const COREWEBVIEW2_WEB_ERROR_STATUS& webErrorStatus);
   private:
     // custom_platform_view
     winrt::com_ptr<ABI::Windows::UI::Composition::IVisual> surface_;

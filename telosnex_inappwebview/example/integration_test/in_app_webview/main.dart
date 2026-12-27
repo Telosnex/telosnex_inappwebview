@@ -18,6 +18,7 @@ import '../env.dart';
 part 'supported.dart';
 part 'apple_pay_api.dart';
 part 'audio_playback_policy.dart';
+part 'certificate_error.dart';
 part 'clear_cache.dart';
 part 'clear_client_cert_preferences.dart';
 part 'clear_focus.dart';
@@ -204,6 +205,7 @@ void main({String? shardOverride}) {
       webViewAssetLoader,
       onContentSizeChanged,
       keepAlive,
+      certificateError,
     ];
     final shard = shardOverride ?? const String.fromEnvironment('IAW_SHARD');
     final (index, count) = shard.isEmpty

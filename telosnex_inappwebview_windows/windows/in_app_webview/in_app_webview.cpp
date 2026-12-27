@@ -628,7 +628,8 @@ namespace telosnex_inappwebview_plugin
 
           UINT64 navigationId;
           if (SUCCEEDED(args->get_NavigationId(&navigationId))) {
-            navigationActions_.insert({ navigationId, navigationAction });
+            // A redirect starts again with the same ID: keep its latest URL.
+            navigationActions_.insert_or_assign(navigationId, navigationAction);
           }
 
           // if shouldOverrideUrlLoading is not used, then call onLoadStart and onProgressChanged here
@@ -693,8 +694,7 @@ namespace telosnex_inappwebview_plugin
             if (isSuccess) {
               channelDelegate->onLoadStop(url);
             }
-            else if (!InAppWebView::isSslError(webErrorType) && navigationAction) {
-              auto webResourceRequest = std::make_unique<WebResourceRequest>(url, navigationAction->request->method, navigationAction->request->headers, navigationAction->isForMainFrame);
+            else if (navigationAction) {
               int httpStatusCode = 0;
               wil::com_ptr<ICoreWebView2NavigationCompletedEventArgs2> args2;
               if (SUCCEEDED(args->QueryInterface(IID_PPV_ARGS(&args2))) && SUCCEEDED(args2->get_HttpStatusCode(&httpStatusCode)) && httpStatusCode >= 400) {
@@ -704,12 +704,16 @@ namespace telosnex_inappwebview_plugin
                   std::optional<std::string>{},
                   std::optional<std::map<std::string, std::string>>{},
                   std::optional<std::vector<uint8_t>>{});
+                auto webResourceRequest = std::make_unique<WebResourceRequest>(url, navigationAction->request->method, navigationAction->request->headers, navigationAction->isForMainFrame);
                 channelDelegate->onReceivedHttpError(std::move(webResourceRequest), std::move(webResourceResponse));
                 // The error page loaded: WebView2 reports it as a failed
                 // navigation, the other platforms as a load stop.
                 channelDelegate->onLoadStop(url);
               }
               else if (httpStatusCode < 400) {
+                // The navigation's URL: the source is still the previous page
+                // when the failed navigation did not replace it.
+                auto webResourceRequest = std::make_unique<WebResourceRequest>(navigationAction->request->url, navigationAction->request->method, navigationAction->request->headers, navigationAction->isForMainFrame);
                 auto webResourceError = std::make_unique<WebResourceError>(WebErrorStatusDescription[webErrorType], webErrorType);
                 channelDelegate->onReceivedError(std::move(webResourceRequest), std::move(webResourceError));
               }
@@ -4026,11 +4030,6 @@ namespace telosnex_inappwebview_plugin
     webViewController->put_IsVisible(true);
 
     return true;
-  }
-
-  bool InAppWebView::isSslError(const COREWEBVIEW2_WEB_ERROR_STATUS& webErrorStatus)
-  {
-    return webErrorStatus >= COREWEBVIEW2_WEB_ERROR_STATUS_CERTIFICATE_COMMON_NAME_IS_INCORRECT && webErrorStatus <= COREWEBVIEW2_WEB_ERROR_STATUS_CERTIFICATE_IS_INVALID;
   }
 
   HRESULT InAppWebView::onCallJsHandler(const bool& isMainFrame, ICoreWebView2WebMessageReceivedEventArgs* args)
