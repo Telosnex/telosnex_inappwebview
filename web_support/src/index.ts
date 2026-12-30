@@ -74,6 +74,11 @@ declare global {
               if (iframe.contentWindow == null) {
                 return;
               }
+              // The iframe's own about:blank, before anything was loaded in
+              // it (a POST request is still being made): not a page load.
+              if (!iframe.hasAttribute('src') && !iframe.hasAttribute('srcdoc')) {
+                return;
+              }
 
               const userScriptsAtStart = _nativeCommunication<UserScript[]>('getUserOnlyScriptsAt', viewId, [UserScriptInjectionTime.AT_DOCUMENT_START]);
               const userScriptsAtEnd = _nativeCommunication<UserScript[]>('getUserOnlyScriptsAt', viewId, [UserScriptInjectionTime.AT_DOCUMENT_END]);
