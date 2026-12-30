@@ -286,6 +286,35 @@ declare global {
                   _nativeCommunication('onScrollChanged', viewId, [x, y]);
                 });
 
+                // The browser sends a wheel over an iframe only to the iframe's
+                // document. When both axes are disabled, repeat it on the iframe
+                // element, so that Flutter scrolls what contains the web view.
+                iframe.contentWindow.addEventListener('wheel', function (event: WheelEvent) {
+                  if (!webView.settings.disableVerticalScroll || !webView.settings.disableHorizontalScroll) {
+                    return;
+                  }
+                  event.preventDefault();
+                  const rect = iframe.getBoundingClientRect();
+                  iframe.dispatchEvent(new WheelEvent('wheel', {
+                    deltaX: event.deltaX,
+                    deltaY: event.deltaY,
+                    deltaZ: event.deltaZ,
+                    deltaMode: event.deltaMode,
+                    // Not standard. Flutter tells a mouse from a trackpad by them.
+                    wheelDeltaX: (event as any).wheelDeltaX,
+                    wheelDeltaY: (event as any).wheelDeltaY,
+                    clientX: rect.left + event.clientX,
+                    clientY: rect.top + event.clientY,
+                    ctrlKey: event.ctrlKey,
+                    shiftKey: event.shiftKey,
+                    altKey: event.altKey,
+                    metaKey: event.metaKey,
+                    bubbles: true,
+                    cancelable: true,
+                    composed: true,
+                  } as WheelEventInit));
+                }, {passive: false});
+
                 iframe.contentWindow.addEventListener('focus', function (event: Event) {
                   _nativeCommunication('onWindowFocus', viewId);
                 });

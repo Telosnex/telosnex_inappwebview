@@ -455,14 +455,40 @@ because there isn't any way to make the website data store non-persistent for th
   bool? transparentBackground;
 
   ///Set to `true` to disable vertical scroll. The default value is `false`.
+  ///
+  ///When both [disableVerticalScroll] and [disableHorizontalScroll] are `true`,
+  ///a scroll over the WebView goes to the Flutter scrollable that contains it.
   @SupportedPlatforms(
-    platforms: [AndroidPlatform(), IOSPlatform(), WebPlatform()],
+    platforms: [
+      AndroidPlatform(),
+      IOSPlatform(),
+      MacOSPlatform(
+        note:
+            'It has an effect only when both [InAppWebViewSettings.disableVerticalScroll] and [InAppWebViewSettings.disableHorizontalScroll] are `true`.',
+      ),
+      WebPlatform(),
+      WindowsPlatform(),
+      LinuxPlatform(),
+    ],
   )
   bool? disableVerticalScroll;
 
   ///Set to `true` to disable horizontal scroll. The default value is `false`.
+  ///
+  ///When both [disableVerticalScroll] and [disableHorizontalScroll] are `true`,
+  ///a scroll over the WebView goes to the Flutter scrollable that contains it.
   @SupportedPlatforms(
-    platforms: [AndroidPlatform(), IOSPlatform(), WebPlatform()],
+    platforms: [
+      AndroidPlatform(),
+      IOSPlatform(),
+      MacOSPlatform(
+        note:
+            'It has an effect only when both [InAppWebViewSettings.disableVerticalScroll] and [InAppWebViewSettings.disableHorizontalScroll] are `true`.',
+      ),
+      WebPlatform(),
+      WindowsPlatform(),
+      LinuxPlatform(),
+    ],
   )
   bool? disableHorizontalScroll;
 

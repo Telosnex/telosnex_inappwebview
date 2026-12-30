@@ -2659,6 +2659,19 @@ if(window.\(JavaScriptBridgeJS.get_JAVASCRIPT_BRIDGE_NAME())[\(_callHandlerID)] 
             callback()
         }
     }
+    // WKWebView consumes every scroll, even when the page cannot scroll. When
+    // both axes are disabled, pass scrolls up the responder chain so that the
+    // Flutter scrollable that contains this web view can handle them.
+    override public func scrollWheel(with event: NSEvent) {
+        if let settings = settings,
+           settings.disableVerticalScroll, settings.disableHorizontalScroll,
+           let nextResponder = nextResponder {
+            nextResponder.scrollWheel(with: event)
+            return
+        }
+        super.scrollWheel(with: event)
+    }
+
     override public func mouseDown(with event: NSEvent) {
         _fixFocus {
             super.mouseDown(with: event)

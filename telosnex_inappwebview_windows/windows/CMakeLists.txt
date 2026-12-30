@@ -184,6 +184,7 @@ list(APPEND PLUGIN_SOURCES
   "custom_platform_view/util/string_converter.h"
   "custom_platform_view/util/swizzle.h"
   "plugin_scripts_js/plugin_scripts_util.h"
+  "plugin_scripts_js/disable_touch_scroll_js.h"
   "plugin_scripts_js/javascript_bridge_js.h"
   "plugin_scripts_js/web_message_channel_js.h"
   "plugin_scripts_js/web_message_listener_js.h"

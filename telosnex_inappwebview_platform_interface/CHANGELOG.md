@@ -1,3 +1,7 @@
+## 1.1.5
+
+- `InAppWebViewSettings.disableVerticalScroll` and `disableHorizontalScroll` are supported on macOS, Windows and Linux. When both are `true`, a scroll over the WebView goes to the Flutter scrollable that contains it.
+
 ## 1.1.4
 
 - Use `telosnex_inappwebview_internal_annotations` instead of upstream's `flutter_inappwebview_internal_annotations`.

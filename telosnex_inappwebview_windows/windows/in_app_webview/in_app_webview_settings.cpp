@@ -40,6 +40,8 @@ namespace telosnex_inappwebview_plugin
     }
     pluginScriptsForMainFrameOnly = get_fl_map_value(encodableMap, "pluginScriptsForMainFrameOnly", pluginScriptsForMainFrameOnly);
     scrollMultiplier = get_fl_map_value(encodableMap, "scrollMultiplier", scrollMultiplier);
+    disableVerticalScroll = get_fl_map_value(encodableMap, "disableVerticalScroll", disableVerticalScroll);
+    disableHorizontalScroll = get_fl_map_value(encodableMap, "disableHorizontalScroll", disableHorizontalScroll);
     disableDefaultErrorPage = get_fl_map_value(encodableMap, "disableDefaultErrorPage", disableDefaultErrorPage);
     statusBarEnabled = get_fl_map_value(encodableMap, "statusBarEnabled", statusBarEnabled);
     browserAcceleratorKeysEnabled = get_fl_map_value(encodableMap, "browserAcceleratorKeysEnabled", browserAcceleratorKeysEnabled);
@@ -66,6 +68,8 @@ namespace telosnex_inappwebview_plugin
       {"supportZoom", supportZoom},
       {"isInspectable", isInspectable},
       {"disableContextMenu", disableContextMenu},
+      {"disableVerticalScroll", disableVerticalScroll},
+      {"disableHorizontalScroll", disableHorizontalScroll},
       {"incognito", incognito},
       {"javaScriptHandlersOriginAllowList", make_fl_value(javaScriptHandlersOriginAllowList)},
       {"javaScriptHandlersForMainFrameOnly", javaScriptHandlersForMainFrameOnly},

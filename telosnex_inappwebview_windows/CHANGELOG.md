@@ -1,3 +1,8 @@
+## 1.0.4
+
+- Support `disableVerticalScroll` and `disableHorizontalScroll`. Before, a scroll over a WebView in a Flutter scrollable moved both the page and the scrollable.
+- Touch scrolling is disabled only when both are `true` when the WebView is created.
+
 ## 1.0.3
 
 - A page that WebView2 blocks for a bad certificate calls `onReceivedError`. Before, its load ended with no event.

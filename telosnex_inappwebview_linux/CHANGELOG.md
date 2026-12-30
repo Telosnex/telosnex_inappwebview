@@ -1,3 +1,8 @@
+## 1.0.9
+
+- Support `disableVerticalScroll` and `disableHorizontalScroll`. Before, a scroll over a WebView in a Flutter scrollable moved both the page and the scrollable.
+- Touch scrolling is disabled only when both are `true`.
+
 ## 1.0.8
 
 - The prebuilt WPE WebKit SDK is now WPE WebKit 2.54.6. It fixes several

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:collection';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/material.dart';
@@ -86,6 +87,7 @@ part 'request_focus_node_href.dart';
 part 'request_image_ref.dart';
 part 'resize_webview.dart';
 part 'web_archive.dart';
+part 'scroll_in_list.dart';
 part 'set_custom_useragent.dart';
 part 'set_get_settings.dart';
 part 'set_web_contents_debugging_enabled.dart';
@@ -206,6 +208,7 @@ void main({String? shardOverride}) {
       onContentSizeChanged,
       keepAlive,
       certificateError,
+      scrollInList,
     ];
     final shard = shardOverride ?? const String.fromEnvironment('IAW_SHARD');
     final (index, count) = shard.isEmpty

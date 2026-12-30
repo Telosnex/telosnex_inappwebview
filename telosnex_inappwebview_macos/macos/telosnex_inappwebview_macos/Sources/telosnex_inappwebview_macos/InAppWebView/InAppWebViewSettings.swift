@@ -63,6 +63,8 @@ public class InAppWebViewSettings: ISettings<InAppWebView> {
     var pluginScriptsOriginAllowList: [String]? = nil
     var pluginScriptsForMainFrameOnly = false
     var alpha: Double? = nil
+    var disableVerticalScroll = false
+    var disableHorizontalScroll = false
     
     override init(){
         super.init()

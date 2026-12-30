@@ -10,6 +10,7 @@
 #include <winrt/Windows.Foundation.h>
 
 #include "../custom_platform_view/util/composition.desktop.interop.h"
+#include "../plugin_scripts_js/disable_touch_scroll_js.h"
 #include "../plugin_scripts_js/javascript_bridge_js.h"
 #include "../plugin_scripts_js/web_message_channel_js.h"
 #include "../plugin_scripts_js/web_message_listener_js.h"
@@ -343,6 +344,10 @@ namespace telosnex_inappwebview_plugin
         auto javaScriptBridgeOriginAllowList = settings->javaScriptBridgeOriginAllowList.has_value() ? settings->javaScriptBridgeOriginAllowList : pluginScriptsOriginAllowList;
         auto javaScriptBridgeForMainFrameOnly = settings->javaScriptBridgeForMainFrameOnly.has_value() ? settings->javaScriptBridgeForMainFrameOnly.value() : pluginScriptsForMainFrameOnly;
         userContentController->addPluginScript(std::move(JavaScriptBridgeJS::JAVASCRIPT_BRIDGE_JS_PLUGIN_SCRIPT(expectedBridgeSecret, javaScriptBridgeOriginAllowList, javaScriptBridgeForMainFrameOnly)));
+      }
+
+      if (settings->disableVerticalScroll && settings->disableHorizontalScroll) {
+        userContentController->addPluginScript(DisableTouchScrollJS::DISABLE_TOUCH_SCROLL_JS_PLUGIN_SCRIPT());
       }
 
       if (params.initialUserScripts.has_value()) {
@@ -3985,10 +3990,10 @@ namespace telosnex_inappwebview_plugin
       return;
     }
 
-    if (delta_x != 0.0) {
+    if (delta_x != 0.0 && !settings->disableHorizontalScroll) {
       sendScroll(delta_x, true);
     }
-    if (delta_y != 0.0) {
+    if (delta_y != 0.0 && !settings->disableVerticalScroll) {
       sendScroll(delta_y, false);
     }
   }

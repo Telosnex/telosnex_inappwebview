@@ -261,6 +261,11 @@ jobs:
         env:
           UDID: ${{ steps.simulator.outputs.udid }}
         run: tool/run_integration_group.sh "$UDID"
+      - name: iOS UI tests (RunnerUITests)
+        if: ${{ !cancelled() }}
+        env:
+          UDID: ${{ steps.simulator.outputs.udid }}
+        run: tool/ios_ui_tests.sh "$UDID"
       # WebKit's own log from the simulator: a load that never ended (no
       # response, no error) shows there whether WebKit got the response and
       # what it decided.

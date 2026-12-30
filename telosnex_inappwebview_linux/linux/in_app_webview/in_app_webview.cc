@@ -3101,8 +3101,10 @@ void InAppWebView::SetScrollDelta(double dx, double dy) {
 
   // Flutter provides delta in logical pixels.
   // No need to scale coordinates from logical to physical pixels as WPEPlatform handles this internally.
-  double delta_x = dx;
-  double delta_y = dy;
+  double delta_x = settings_ && settings_->disableHorizontalScroll ? 0 : dx;
+  double delta_y = settings_ && settings_->disableVerticalScroll ? 0 : dy;
+  if (delta_x == 0 && delta_y == 0)
+    return;
 
   WPEEvent* event = wpe_event_scroll_new(
       wpe_view_,
@@ -3205,6 +3207,25 @@ void InAppWebView::SendTouchEvent(
 
   WPEModifiers modifiers = static_cast<WPEModifiers>(current_modifiers_);
   guint32 time = static_cast<guint32>(g_get_monotonic_time() / 1000);
+
+  // With scrolling disabled, a touch that becomes a drag belongs to the
+  // Flutter scrollable around the web view: cancel it in the page, and send
+  // nothing more of it. 18 is Flutter's touch slop.
+  if (settings_ && settings_->disableVerticalScroll && settings_->disableHorizontalScroll) {
+    if (type == 0) {
+      touch_down_positions_[id] = {x, y};
+    } else {
+      const auto down = touch_down_positions_.find(id);
+      if (down == touch_down_positions_.end())
+        return;
+      if (std::hypot(x - down->second.first, y - down->second.second) >= 18.0)
+        type = 3;
+      // Not a drag yet. The page would already scroll by it.
+      if (type == 2)
+        return;
+      touch_down_positions_.erase(down);
+    }
+  }
 
   // Map Dart touch event types to WPE types
   // Dart: 0=down, 1=up, 2=move, 3=cancel

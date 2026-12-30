@@ -133,6 +133,8 @@ class InAppWebViewSettings {
 
   // === Scroll settings ===
   int64_t scrollMultiplier = 1;
+  bool disableVerticalScroll = false;
+  bool disableHorizontalScroll = false;
 
   // === Custom Scheme Handler settings ===
   std::vector<std::string> resourceCustomSchemes;

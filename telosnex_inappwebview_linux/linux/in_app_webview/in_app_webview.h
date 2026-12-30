@@ -39,6 +39,7 @@
 #include <optional>
 #include <string>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 #include "../content_blocker/content_blocker_handler.h"
@@ -616,6 +617,9 @@ class InAppWebView {
   // calls when the view is destroyed, so they release their reference to
   // the WebKitWebView.
   GCancellable* js_cancellable_ = nullptr;
+
+  // Where each touch went down, while scrolling is disabled.
+  std::map<int, std::pair<double, double>> touch_down_positions_;
 
   // Mouse state
   double cursor_x_ = 0;

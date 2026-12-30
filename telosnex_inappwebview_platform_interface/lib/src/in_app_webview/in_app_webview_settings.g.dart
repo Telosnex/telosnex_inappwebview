@@ -507,10 +507,17 @@ class InAppWebViewSettings {
 
   ///Set to `true` to disable horizontal scroll. The default value is `false`.
   ///
+  ///When both [disableVerticalScroll] and [disableHorizontalScroll] are `true`,
+  ///a scroll over the WebView goes to the Flutter scrollable that contains it.
+  ///
   ///**Officially Supported Platforms/Implementations**:
   ///- Android WebView
   ///- iOS WKWebView
+  ///- macOS WKWebView:
+  ///    - It has an effect only when both [InAppWebViewSettings.disableVerticalScroll] and [InAppWebViewSettings.disableHorizontalScroll] are `true`.
   ///- Web \<iframe\> but requires same origin
+  ///- Windows WebView2
+  ///- Linux WPE WebKit
   bool? disableHorizontalScroll;
 
   ///Set to `true` to disable the [inputAccessoryView](https://developer.apple.com/documentation/uikit/uiresponder/1621119-inputaccessoryview) above system keyboard.
@@ -530,10 +537,17 @@ class InAppWebViewSettings {
 
   ///Set to `true` to disable vertical scroll. The default value is `false`.
   ///
+  ///When both [disableVerticalScroll] and [disableHorizontalScroll] are `true`,
+  ///a scroll over the WebView goes to the Flutter scrollable that contains it.
+  ///
   ///**Officially Supported Platforms/Implementations**:
   ///- Android WebView
   ///- iOS WKWebView
+  ///- macOS WKWebView:
+  ///    - It has an effect only when both [InAppWebViewSettings.disableVerticalScroll] and [InAppWebViewSettings.disableHorizontalScroll] are `true`.
   ///- Web \<iframe\> but requires same origin
+  ///- Windows WebView2
+  ///- Linux WPE WebKit
   bool? disableVerticalScroll;
 
   ///Disables web security. When disabled, same-origin policy is not enforced.
@@ -3595,7 +3609,11 @@ enum InAppWebViewSettingsProperty {
   ///**Officially Supported Platforms/Implementations**:
   ///- Android WebView
   ///- iOS WKWebView
+  ///- macOS WKWebView:
+  ///    - It has an effect only when both [InAppWebViewSettings.disableVerticalScroll] and [InAppWebViewSettings.disableHorizontalScroll] are `true`.
   ///- Web \<iframe\> but requires same origin
+  ///- Windows WebView2
+  ///- Linux WPE WebKit
   ///
   ///Use the [InAppWebViewSettings.isPropertySupported] method to check if this property is supported at runtime.
   ///{@endtemplate}
@@ -3630,7 +3648,11 @@ enum InAppWebViewSettingsProperty {
   ///**Officially Supported Platforms/Implementations**:
   ///- Android WebView
   ///- iOS WKWebView
+  ///- macOS WKWebView:
+  ///    - It has an effect only when both [InAppWebViewSettings.disableVerticalScroll] and [InAppWebViewSettings.disableHorizontalScroll] are `true`.
   ///- Web \<iframe\> but requires same origin
+  ///- Windows WebView2
+  ///- Linux WPE WebKit
   ///
   ///Use the [InAppWebViewSettings.isPropertySupported] method to check if this property is supported at runtime.
   ///{@endtemplate}
@@ -5648,6 +5670,9 @@ extension _InAppWebViewSettingsPropertySupported on InAppWebViewSettings {
                   [
                     TargetPlatform.android,
                     TargetPlatform.iOS,
+                    TargetPlatform.macOS,
+                    TargetPlatform.windows,
+                    TargetPlatform.linux,
                   ].contains(platform ?? defaultTargetPlatform);
       case InAppWebViewSettingsProperty.disableInputAccessoryView:
         return ((kIsWeb && platform != null) || !kIsWeb) &&
@@ -5662,6 +5687,9 @@ extension _InAppWebViewSettingsPropertySupported on InAppWebViewSettings {
                   [
                     TargetPlatform.android,
                     TargetPlatform.iOS,
+                    TargetPlatform.macOS,
+                    TargetPlatform.windows,
+                    TargetPlatform.linux,
                   ].contains(platform ?? defaultTargetPlatform);
       case InAppWebViewSettingsProperty.disableWebSecurity:
         return ((kIsWeb && platform != null) || !kIsWeb) &&

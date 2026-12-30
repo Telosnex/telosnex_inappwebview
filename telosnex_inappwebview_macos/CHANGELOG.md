@@ -1,3 +1,7 @@
+## 1.0.4
+
+- When `disableVerticalScroll` and `disableHorizontalScroll` are both `true`, a scroll over the WebView goes to the Flutter scrollable that contains it. Before, the WebView consumed every scroll. One setting alone has no effect on macOS.
+
 ## 1.0.3
 
 - Resolve `WebsiteDataType.ALL` using the running WebKit’s complete website data type set, including origin-private files. Requests for individual types remain selective.

@@ -1,3 +1,7 @@
+## 1.0.3
+
+- When `disableVerticalScroll` and `disableHorizontalScroll` are both `true`, a mouse wheel or trackpad scroll over a same-origin page goes to the Flutter scrollable that contains the WebView.
+
 ## 1.0.2
 
 - Flutter 3.50 compatability

@@ -31,6 +31,8 @@ namespace telosnex_inappwebview_plugin
     std::optional<std::vector<std::string>> pluginScriptsOriginAllowList = std::optional<std::vector<std::string>>{};
     bool pluginScriptsForMainFrameOnly = false;
     int64_t scrollMultiplier = 1;
+    bool disableVerticalScroll = false;
+    bool disableHorizontalScroll = false;
     bool disableDefaultErrorPage = false;
     bool statusBarEnabled = true;
     bool browserAcceleratorKeysEnabled = true;
