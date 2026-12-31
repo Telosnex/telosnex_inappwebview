@@ -8,7 +8,11 @@ set -euo pipefail
 udid=$1
 cd "$(dirname "$0")/../telosnex_inappwebview_ios/example"
 flutter pub get
-flutter build ios --simulator --debug -t lib/scroll_in_list.dart
+# Without -v, flutter build hides why xcodebuild failed.
+build_log=${IAW_LOGS:-/tmp}/ios_ui_tests_build.log
+mkdir -p "$(dirname "$build_log")"
+flutter build ios --simulator --debug -v -t lib/scroll_in_list.dart \
+  > "$build_log" 2>&1 || { tail -150 "$build_log"; exit 1; }
 cd ios
 xcodebuild test -workspace Runner.xcworkspace -scheme RunnerUITests \
   -configuration Debug -destination "id=$udid" -parallel-testing-enabled NO \
